@@ -1,0 +1,16 @@
+ 
+****************************************
+check_design summary:
+Version:     Y-2026.03
+Date:        Sun Oct 11 22:00:47 2026
+****************************************
+
+                   Name                                            Total
+--------------------------------------------------------------------------------
+Cells                                                               2
+    Cells do not drive (LINT-1)                                     2
+--------------------------------------------------------------------------------
+
+Warning: In design 'frequency_divider_by3', cell 'B_1' does not drive any nets. (LINT-1)
+Warning: In design 'frequency_divider_by3', cell 'B_2' does not drive any nets. (LINT-1)
+1

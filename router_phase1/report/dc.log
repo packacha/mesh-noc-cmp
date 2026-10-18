@@ -1,0 +1,508 @@
+Current time:       Sun Oct 11 22:00:47 2026
+Hostname:           viterbi-scf02.vlab.usc.edu
+CPU Model:          Intel(R) Xeon(R) Platinum 8444H
+CPU Details:        Cores = 92 : Sockets = 183 : Cache Size = 46080 KB : Freq = 2.90 GHz
+OS:                 Linux 5.14.0-611.55.1.el9_7.x86_64
+RAM:                755 GB (Free 542 GB)
+Swap:                 3 GB (Free   3 GB)
+Work Filesystem:    /home mounted to viterbi-nfs01.vlab.usc.edu:/nfs-drive/nfs-home
+Tmp Filesystem:     / mounted to /dev/mapper/rhel-root
+Work Disk:          5118 GB (Free 822 GB)
+Tmp Disk:            69 GB (Free  42 GB)
+
+CPU Load: 16%, Ram Free: 542 GB, Swap Free: 3 GB, Work Disk Free: 822 GB, Tmp Disk Free: 42 GB
+######################################################################
+#
+# EE-577b 2020 FALL
+# : DesignCompiler synthesis script
+#   modified by Linyi Hong
+#
+# use this script as a template for synthesizing combinational logic
+#
+######################################################################
+# Setting variable for design_name. (top module name)
+set design_name $env(DESIGN_NAME);
+frequency_divider_by3
+## For NCSU FreePDK45. setup_v1721.csh supplies OSU45_LIB_DIR; keep a
+## machine-wide fallback so the script also gives deterministic diagnostics.
+if {[info exists env(OSU45_LIB_DIR)]} {
+    set osu45_lib_dir $env(OSU45_LIB_DIR)
+} else {
+    set osu45_lib_dir /tools/PDK/NCSU45PDK/FreePDK45/osu_soc/lib/files
+}
+/tools/PDK/NCSU45PDK/FreePDK45/osu_soc/lib/files
+if {![file readable [file join $osu45_lib_dir gscl45nm.db]]} {
+    error "Cannot read gscl45nm.db from $osu45_lib_dir. Source setup_v1721.csh first."
+}
+set search_path [list . $osu45_lib_dir $env(SYNOPSYS_DC)/libraries/syn]
+. /tools/PDK/NCSU45PDK/FreePDK45/osu_soc/lib/files /tools/synopsys/syn/Y-2026.03/libraries/syn
+set target_library { gscl45nm.db }
+ gscl45nm.db 
+set synthetic_library [list dw_foundation.sldb standard.sldb ]
+dw_foundation.sldb standard.sldb
+set link_library [list * gscl45nm.db dw_foundation.sldb standard.sldb]
+* gscl45nm.db dw_foundation.sldb standard.sldb
+# Reading source verilog file.
+# copy your verilog file into ./src/ before synthesis.
+file mkdir report netlist .dc_work
+define_design_lib WORK -path ./.dc_work
+1
+analyze -format verilog ./src/${design_name}.v ;
+Running PRESTO HDLC
+Compiling source file ./src/frequency_divider_by3.v
+Presto compilation completed successfully.
+Loading db file '/tools/PDK/NCSU45PDK/FreePDK45/osu_soc/lib/files/gscl45nm.db'
+Loading db file '/tools/synopsys/syn/Y-2026.03/libraries/syn/dw_foundation.sldb'
+Loading db file '/tools/synopsys/syn/Y-2026.03/libraries/syn/standard.sldb'
+1
+elaborate $design_name ;
+Loading db file '/tools/synopsys/syn/Y-2026.03/libraries/syn/gtech.db'
+  Loading link library 'gscl45nm'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+
+Inferred memory devices in process in routine 'frequency_divider_by3' in file
+         ./src/frequency_divider_by3.v'.
+==================================================================================
+|    Register Name    |   Type    | Width | Bus | MB |  Set  | Reset | ST | Line |
+==================================================================================
+|    pos_count_reg    | Flip-flop |   2   |  Y  | N  | None  | None  | N  |  9   |
+|    neg_count_reg    | Flip-flop |   2   |  Y  | N  | None  | None  | N  |  17  |
+==================================================================================
+Presto compilation completed successfully. (frequency_divider_by3)
+Module: frequency_divider_by3, Ports: 3, Input: 2, Output: 1, Inout: 0
+Module: frequency_divider_by3, Registers: 4, Async set/reset: 0, Sync set/reset: 0
+Information: Module frequency_divider_by3 report end. (ELAB-965)
+Elaborated 1 design.
+Current design is now 'frequency_divider_by3'.
+1
+# Setting $design_name as current working design.
+# Use this command before setting any constraints.
+current_design $design_name ;
+Current design is 'frequency_divider_by3'.
+{frequency_divider_by3}
+# If you have multiple instances of the same module,
+# use this so that DesignCompiler optimizes each instance separately.
+uniquify ;
+1
+# Linking your design into the cells in standard cell libraries.
+# This command checks whether your design can be compiled
+link ;
+
+  Linking design 'frequency_divider_by3'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  frequency_divider_by3       /home/phchang@vlab.usc.edu/ee577b/HW4/prelab2/frequency_divider_by3.db
+  gscl45nm (library)          /tools/PDK/NCSU45PDK/FreePDK45/osu_soc/lib/files/gscl45nm.db
+  dw_foundation.sldb (library) /tools/synopsys/syn/Y-2026.03/libraries/syn/dw_foundation.sldb
+
+Information: Summary of messages issued during linking: (LINK-1806)
+No messages were issued during linking.
+1
+# Create a clock with period of 5.
+create_clock -name clk -period 5.0 -waveform [list 0 2.5] [get_ports clk]
+1
+# Setting timing constraints for combinational logic.
+# Specifying maximum delay from inputs to outputs
+set_max_delay 5.0 -to [all_outputs];
+1
+set_max_delay 5.0 -from [all_inputs];
+1
+# "check_design" checks the internal representation of the
+# current design for consistency and issues error and
+# warning messages as appropriate.
+check_design > report/$design_name.check_design ;
+# Perforing synthesis and optimization on the current_design.
+compile ;
+CPU Load: 16%, Ram Free: 542 GB, Swap Free: 3 GB, Work Disk Free: 822 GB, Tmp Disk Free: 42 GB
+Information: Checking out the license 'DesignWare'. (SEC-104)
+Information: Evaluating DesignWare library utilization. (UISN-27)
+
+============================================================================
+| DesignWare Building Block Library  |         Version         | Available |
+============================================================================
+| Basic DW Building Blocks           | Y-2026.03-DWBB_202603.0 |     *     |
+| Licensed DW Building Blocks        | Y-2026.03-DWBB_202603.0 |     *     |
+============================================================================
+
+====================================================================================================
+| Flow Information                                                                                 |
+----------------------------------------------------------------------------------------------------
+| Flow         | Design Compiler                                                                   |
+====================================================================================================
+| Design Information                                      | Value                                  |
+====================================================================================================
+| Number of Scenarios                                     | 0                                      |
+| Leaf Cell Count                                         | 30                                     |
+| Number of User Hierarchies                              | 0                                      |
+| Sequential Cell Count                                   | 4                                      |
+| Macro Count                                             | 0                                      |
+| Pad Count                                               | 0                                      |
+| Number of Power Domains                                 | 0                                      |
+| Number of Path Groups                                   | 2                                      |
+| Number of VT Class                                      | 0                                      |
+| Number of Clocks                                        | 1                                      |
+| Number of Dont Touch Cells                              | 10                                     |
+| Number of Dont Touch Nets                               | 0                                      |
+| Number of Size Only Cells                               | 0                                      |
+| Design with Target Library Subset (with clock_path)     | false  (false )                        |
+| Design with UPF Data                                    | false                                  |
+====================================================================================================
+
+Information: There are 2 potential problems in your design. Please run 'check_design' for more information. (LINT-99)
+
+
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'frequency_divider_by3'
+Module: DW01_inc_width2, Ports: 4, Input: 2, Output: 2, Inout: 0
+Module: DW01_inc_width2, Registers: 0, Async set/reset: 0, Sync set/reset: 0
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+
+  Beginning Mapping Optimizations  (Medium effort)
+  -------------------------------
+
+                                  TOTAL                                      
+   ELAPSED            WORST NEG   SETUP    DESIGN                            
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT         
+  --------- --------- --------- --------- --------- -------------------------
+    0:00:00      54.9      0.00       0.0       3.3                          
+    0:00:00      54.9      0.00       0.0       3.3                          
+    0:00:00      54.9      0.00       0.0       3.3                          
+    0:00:00      54.9      0.00       0.0       3.3                          
+    0:00:00      54.9      0.00       0.0       3.3                          
+    0:00:00      53.0      0.00       0.0       2.5                          
+    0:00:00      53.0      0.00       0.0       2.5                          
+    0:00:00      53.0      0.00       0.0       2.5                          
+    0:00:00      53.0      0.00       0.0       2.5                          
+    0:00:00      53.0      0.00       0.0       2.5                          
+    0:00:00      54.9      0.00       0.0       1.1                          
+    0:00:00      54.9      0.00       0.0       1.1                          
+    0:00:00      54.9      0.00       0.0       1.1                          
+    0:00:00      54.9      0.00       0.0       1.1                          
+
+
+
+  Beginning Delay Optimization Phase
+  ----------------------------------
+
+                                  TOTAL                                      
+   ELAPSED            WORST NEG   SETUP    DESIGN                            
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT         
+  --------- --------- --------- --------- --------- -------------------------
+    0:00:00      54.9      0.00       0.0       1.1                          
+    0:00:00      54.9      0.00       0.0       1.1                          
+    0:00:00      54.9      0.00       0.0       1.1                          
+    0:00:00      54.9      0.00       0.0       1.1                          
+    0:00:00      54.9      0.00       0.0       1.1                          
+
+
+  Beginning Design Rule Fixing  (max_capacitance)
+  ----------------------------
+
+                                  TOTAL                                      
+   ELAPSED            WORST NEG   SETUP    DESIGN                            
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT         
+  --------- --------- --------- --------- --------- -------------------------
+    0:00:00      54.9      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+
+
+  Beginning Area-Recovery Phase  (cleanup)
+  -----------------------------
+
+                                  TOTAL                                      
+   ELAPSED            WORST NEG   SETUP    DESIGN                            
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT         
+  --------- --------- --------- --------- --------- -------------------------
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+    0:00:00      57.3      0.00       0.0       1.1                          
+Loading db file '/tools/PDK/NCSU45PDK/FreePDK45/osu_soc/lib/files/gscl45nm.db'
+
+
+Note: Symbol # after min delay cost means estimated hold TNS across all active scenarios 
+
+
+  Optimization Complete
+  ---------------------
+CPU Load: 16%, Ram Free: 542 GB, Swap Free: 3 GB, Work Disk Free: 822 GB, Tmp Disk Free: 42 GB
+Information: Total number of MV cells in the design.
+----------------------------------------------------------------------------------------------------
+ MV Cells                                           Total Number                                   
+----------------------------------------------------------------------------------------------------
+ Level Shifter:                                     0                                             
+ Enable Level Shifter:                              0                                             
+ Isolation Cell:                                    0                                             
+ Retention Cell:                                    0                                             
+ Retention Clamp Cell:                              0                                             
+ Switch Cell:                                       0                                             
+ Always-On Cell:                                    0                                             
+ Repeater Cell:                                     0                                             
+
+----------------------------------------------------------------------------------------------------
+Unmapped MV Cells 
+----------------------------------------------------------------------------------------------------
+0 Isolation Cells are unmapped 
+0 Retention Clamp Cells are unmapped 
+----------------------------------------------------------------------------------------------------
+1
+# For better synthesis result, use "compile_ultra" command.
+# compile_ultra is doing automatic ungrouping during optimization,
+# therefore sometimes it's hard to figure out the critical path 
+# from the synthesized netlist.
+# So, use "compile" command for now.
+# Writing the synthesis result into Synopsys db format.
+# You can read the saved db file into DesignCompiler later using
+# "read_db" command for further analysis (timing, area...).
+#write -xg_force_db -format db -hierarchy -out db/$design_name.db ;
+# Generating timing and are report of the synthezied design.
+report_timing > report/$design_name.timing ;
+report_area > report/$design_name.area ;
+# report_power > report/$design_name.power ;
+# Writing synthesized gate-level verilog netlist.
+# This verilog netlist will be used for post-synthesis gate-level simulation.
+change_names -rules verilog -hierarchy ;
+1
+write -format verilog -hierarchy -out netlist/${design_name}_syn.v ;
+Writing verilog file '/home/phchang@vlab.usc.edu/ee577b/HW4/prelab2/netlist/frequency_divider_by3_syn.v'.
+1
+# Writing Standard Delay Format (SDF) back-annotation file.
+# This delay information can be used for post-synthesis simulation.
+write_sdf netlist/${design_name}_syn.sdf;
+Information: Annotated 'cell' delays are assumed to include load delay. (UID-282)
+Information: Writing timing information to file '/home/phchang@vlab.usc.edu/ee577b/HW4/prelab2/netlist/frequency_divider_by3_syn.sdf'. (WT-3)
+1
+write_sdc netlist/${design_name}_syn.sdc
+1
+1
+dc_shell> report_timing
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : frequency_divider_by3
+Version: Y-2026.03
+Date   : Sun Oct 11 22:03:26 2026
+****************************************
+
+Operating Conditions: typical   Library: gscl45nm
+Wire Load Model Mode: top
+
+  Startpoint: neg_count_reg_0_
+              (falling edge-triggered flip-flop clocked by clk)
+  Endpoint: neg_count_reg_1_
+            (falling edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock clk (fall edge)                    2.50       2.50
+  clock network delay (ideal)              0.00       2.50
+  neg_count_reg_0_/CLK (DFFNEGX1)          0.00       2.50 f
+  neg_count_reg_0_/Q (DFFNEGX1)            0.08       2.58 f
+  U11/Y (NAND3X1)                          0.04       2.62 r
+  U13/Y (BUFX2)                            0.03       2.65 r
+  U16/Y (INVX1)                            0.01       2.67 f
+  neg_count_reg_1_/D (DFFNEGX1)            0.00       2.67 f
+  data arrival time                                   2.67
+
+  clock clk (fall edge)                    7.50       7.50
+  clock network delay (ideal)              0.00       7.50
+  neg_count_reg_1_/CLK (DFFNEGX1)          0.00       7.50 f
+  library setup time                      -0.31       7.19
+  data required time                                  7.19
+  -----------------------------------------------------------
+  data required time                                  7.19
+  data arrival time                                  -2.67
+  -----------------------------------------------------------
+  slack (MET)                                         4.52
+
+
+  Startpoint: pos_count_reg_0_
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: clk_out (output port)
+  Path Group: default
+  Path Type: max
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  pos_count_reg_0_/CLK (DFFPOSX1)          0.00       0.00 r
+  pos_count_reg_0_/Q (DFFPOSX1)            0.11       0.11 f
+  U19/Y (INVX1)                            0.02       0.12 r
+  U14/Y (AND2X1)                           0.04       0.16 r
+  U15/Y (INVX1)                            0.02       0.18 f
+  U7/Y (OAI21X1)                           0.01       0.20 r
+  clk_out (out)                            0.00       0.20 r
+  data arrival time                                   0.20
+
+  max_delay                                5.00       5.00
+  output external delay                    0.00       5.00
+  data required time                                  5.00
+  -----------------------------------------------------------
+  data required time                                  5.00
+  data arrival time                                  -0.20
+  -----------------------------------------------------------
+  slack (MET)                                         4.80
+
+
+1
+dc_shell> report_area
+ 
+****************************************
+Report : area
+Design : frequency_divider_by3
+Version: Y-2026.03
+Date   : Sun Oct 11 22:03:30 2026
+****************************************
+
+Library(s) Used:
+
+    gscl45nm (File: /tools/PDK/NCSU45PDK/FreePDK45/osu_soc/lib/files/gscl45nm.db)
+
+Number of ports:                            3
+Number of nets:                            18
+Number of cells:                           16
+Number of combinational cells:             12
+Number of sequential cells:                 4
+Number of macros/black boxes:               0
+Number of buf/inv:                          6
+Number of references:                       8
+
+Combinational area:                 25.342199
+Buf/Inv area:                        9.386000
+Noncombinational area:              31.912399
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                    57.254599
+Total area:                 undefined
+1
+dc_shell> check design
+Error: ambiguous command 'check' matched 15 commands:
+        (check_bindings, check_block_abstraction, check_bsd ...) (CMD-006)
+dc_shell> check_design
+1
+dc_shell> report_qor
+ 
+****************************************
+Report : qor
+Design : frequency_divider_by3
+Version: Y-2026.03
+Date   : Mon Oct 12 07:22:44 2026
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:               3.00
+  Critical Path Length:          0.17
+  Critical Path Slack:           4.52
+  Critical Path Clk Period:      5.00
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+  Timing Path Group 'default'
+  -----------------------------------
+  Levels of Logic:               4.00
+  Critical Path Length:          0.20
+  Critical Path Slack:           4.80
+  Critical Path Clk Period:       n/a
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:          0
+  Hierarchical Port Count:          0
+  Leaf Cell Count:                 16
+  Buf/Inv Cell Count:               6
+  Buf Cell Count:                   1
+  Inv Cell Count:                   5
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:        12
+  Sequential Cell Count:            4
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:       25.342199
+  Noncombinational Area:    31.912399
+  Buf/Inv Area:              9.386000
+  Total Buffer Area:             2.35
+  Total Inverter Area:           7.04
+  Macro/Black Box Area:      0.000000
+  Net Area:                  0.000000
+  -----------------------------------
+  Cell Area:                57.254599
+  Design Area:              57.254599
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:            18
+  Nets With Violations:             1
+  Max Trans Violations:             0
+  Max Cap Violations:               1
+  -----------------------------------
+
+
+  Hostname: viterbi-scf02.vlab.usc.edu
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                    0.01
+  Logic Optimization:                  0.02
+  Mapping Optimization:                0.03
+  -----------------------------------------
+  Overall Compile Time:                0.18
+  Overall Compile Wall Clock Time:     0.59
+
+  --------------------------------------------------------------------
+
+  Design  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+
+  Design (Hold)  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+  --------------------------------------------------------------------
+
+
+1
+dc_shell> all_registers -level_sensitive
+dc_shell> all_registers
+{neg_count_reg_1_ neg_count_reg_0_ pos_count_reg_1_ pos_count_reg_0_}
+dc_shell> exit
+
+Memory usage for this session 129 Mbytes.
+Memory usage for this session including child processes 129 Mbytes.
+CPU usage for this session 2 seconds ( 0.00 hours ).
+Elapsed time for this session 34337 seconds ( 9.54 hours ).
+
+Thank you...
+
