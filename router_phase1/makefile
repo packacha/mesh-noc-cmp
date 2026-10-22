@@ -41,9 +41,10 @@
 
 
 # top level module
-TOP = tb_gold_mesh_4x4
-TOP_SYN = tb_gold_mesh_4x4_syn
-DESIGN_NAME = gold_mesh_4x4
+DESIGN_NAME = cardinal_nic
+TOP = tb_$(DESIGN_NAME)
+TOP_SYN = tb_$(DESIGN_NAME)_syn
+
 
 # List of the design files
 DESIGN_FILES = ./design/*.v
@@ -54,7 +55,7 @@ SYN_SDF_FILE = ./netlist/$(DESIGN_NAME)_syn.sdf
 # List of the testbench files
 # compile only the testbench of TOP, e.g. make TOP=tb_gold_router sim
 TB_FILES = ./tb/$(TOP).v
-TB_SYN_FILES = ./tb/tb_gold_mesh_4x4_syn.v
+TB_SYN_FILES = ./tb/tb_$(DESIGN_NAME)_syn.v
 
 INCLUDE_DIRECTORY = ./include
 
