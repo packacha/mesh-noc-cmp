@@ -18,7 +18,7 @@ localparam [1:0]    IN_BUFFER = 2'b00,
                     OUT_BUFFER = 2'b10,
                     OUT_STATUS_REG = 2'b11;
 
-localparam VC_BIT = 0; //not sure where VC bit is
+localparam VC_BIT = 63; //not sure where VC bit is
 
 reg [63:0] buffer_in, buffer_out;
 reg status_channel_in, status_channel_out; //empty or has data
