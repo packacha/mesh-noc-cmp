@@ -1,6 +1,5 @@
 // Rotating priority arbiter, one per output VC.
-// Lecture 8: highest priority requester wins; priority only rotates when
-// there is contention (winner goes to lowest). Separate copy per VC.
+
 module rr_arbiter #(
     parameter N = 5
 ) (

@@ -7,6 +7,11 @@
 //   T4 handshake with blocking (Figure 5)
 //   T5 arbitration: every output, all possible requesters at once,
 //      priority change after contention, separate priority per VC
+//   T6 exhaustive arbitration: every output, both VCs, every set of 2 or
+//      more legal requesters, each set repeated so every member of the set
+//      starts once as highest priority
+//   T7 blocking on every output, both VCs
+//   T8 random stress: random legal traffic on all inputs, random ro
 // 250 MHz clock, reset released on negedge, inputs change on negedge.
 `timescale 1ns/10ps
 
@@ -23,8 +28,9 @@ module tb_gold_router;
     localparam [1:0] RTR_X = 2'd1;
     localparam [1:0] RTR_Y = 2'd1;
 
-    localparam MAX_PACKETS = 1024;
-    localparam LOG_DEPTH   = 256;
+    localparam MAX_PACKETS   = 8192;
+    localparam LOG_DEPTH     = 8192;
+    localparam STRESS_COUNT  = 2000;
 
     // ports packed as 0=N 1=E 2=S 3=W 4=PE
     reg            clk;
@@ -91,6 +97,10 @@ module tb_gold_router;
 
     // expected arbiter priority, index out*2 + vc
     integer model_priority [0:9];
+
+    reg     quiet;                  // 1 = do not print every delivered packet
+    reg     stress_mode;            // 1 = ro driven randomly (T8)
+    integer seed;
 
     function [8*2:1] port_name;
         input integer index;
@@ -272,9 +282,10 @@ module tb_gold_router;
                              $time, id, $time - capture_time[id]);
                 end
 
-                $display("%0t  OUT %s  id=%0d  from %s  VC%0d  pkt=%h  (in at %0t)",
-                         $time, port_name(port), id, port_name(injected_port[id]),
-                         packet[P-1], packet, capture_time[id]);
+                if (!quiet)
+                    $display("%0t  OUT %s  id=%0d  from %s  VC%0d  pkt=%h  (in at %0t)",
+                             $time, port_name(port), id, port_name(injected_port[id]),
+                             packet[P-1], packet, capture_time[id]);
 
                 in_flight[id] = 1'b0;
                 outstanding   = outstanding - 1;
@@ -469,7 +480,131 @@ module tb_gold_router;
                     order_ok = 1'b0;
             end
             $write("\n");
-            check(order_ok, "grant order follows rotating priority");
+            if (!quiet || !order_ok)
+                check(order_ok, "grant order follows rotating priority");
+        end
+    endtask
+
+    // inputs that can request each output under XY routing
+    function [4:0] legal_requesters;
+        input integer out_port;
+        begin
+            case (out_port)
+                P_N:     legal_requesters = 5'b11110;   // E, S, W, PE
+                P_E:     legal_requesters = 5'b11000;   // W, PE
+                P_S:     legal_requesters = 5'b11011;   // N, E, W, PE
+                P_W:     legal_requesters = 5'b10010;   // E, PE
+                default: legal_requesters = 5'b01111;   // N, E, S, W -> PE
+            endcase
+        end
+    endfunction
+
+    // a destination that routes to each output from the router at (1,1)
+    function [1:0] dest_x_for;
+        input integer out_port;
+        begin
+            case (out_port)
+                P_E:     dest_x_for = 2'd3;
+                P_W:     dest_x_for = 2'd0;
+                default: dest_x_for = 2'd1;
+            endcase
+        end
+    endfunction
+
+    function [1:0] dest_y_for;
+        input integer out_port;
+        begin
+            case (out_port)
+                P_N:     dest_y_for = 2'd0;
+                P_S:     dest_y_for = 2'd3;
+                default: dest_y_for = 2'd1;
+            endcase
+        end
+    endfunction
+
+    // T6: every requester set of size >= 2 on every output and VC. A set of
+    // n requesters is run n times in a row; each round starts with the input
+    // that was granted last in the round before, so every member of the set
+    // gets to start once as highest priority
+    task arbitration_exhaustive;
+        integer out_port;
+        integer vc;
+        integer requesters;
+        integer round;
+        integer rounds_run;
+        begin
+            rounds_run = 0;
+            for (out_port = 0; out_port < 5; out_port = out_port + 1) begin
+                for (vc = 0; vc < 2; vc = vc + 1) begin
+                    for (requesters = 0; requesters < 32; requesters = requesters + 1) begin
+                        if ((requesters & ~legal_requesters(out_port)) == 0 &&
+                            count_ones(requesters) >= 2) begin
+                            for (round = 0; round < count_ones(requesters); round = round + 1) begin
+                                arbitration_round(out_port, requesters, vc,
+                                                  dest_x_for(out_port), dest_y_for(out_port));
+                                rounds_run = rounds_run + 1;
+                            end
+                        end
+                    end
+                end
+            end
+            $display("   %0d arbitration rounds checked", rounds_run);
+        end
+    endtask
+
+    // destinations a packet can have when it arrives on each input
+    function legal_destination;
+        input integer in_port;
+        input [1:0]   dest_x;
+        input [1:0]   dest_y;
+        begin
+            case (in_port)
+                P_N:     legal_destination = (dest_x == RTR_X) && (dest_y >= RTR_Y);
+                P_S:     legal_destination = (dest_x == RTR_X) && (dest_y <= RTR_Y);
+                P_E:     legal_destination = (dest_x <= RTR_X);
+                P_W:     legal_destination = (dest_x >= RTR_X);
+                default: legal_destination = !(dest_x == RTR_X && dest_y == RTR_Y);
+            endcase
+        end
+    endfunction
+
+    // T8: random ro on every output while stress_mode = 1
+    always @(negedge clk) begin
+        if (stress_mode)
+            ro_v <= {($random(seed) % 4) != 0, ($random(seed) % 4) != 0,
+                     ($random(seed) % 4) != 0, ($random(seed) % 4) != 0,
+                     ($random(seed) % 4) != 0};
+    end
+
+    // T8: random legal packets on random inputs, all ports at the same time
+    task random_stress;
+        input integer count;
+        integer n;
+        integer in_port;
+        reg     vc;
+        reg [1:0] dest_x;
+        reg [1:0] dest_y;
+        begin
+            quiet       = 1'b1;
+            stress_mode = 1'b1;
+            for (n = 0; n < count; n = n + 1) begin
+                in_port = {$random(seed)} % 5;
+                vc      = $random(seed);
+                dest_x  = $random(seed);
+                dest_y  = $random(seed);
+                while (!legal_destination(in_port, dest_x, dest_y)) begin
+                    dest_x = $random(seed);
+                    dest_y = $random(seed);
+                end
+                send(in_port, vc, dest_x, dest_y, 1'b0);
+            end
+            wait (outstanding == 0 && pending_valid == 5'b00000);
+            stress_mode = 1'b0;
+            @(negedge clk) ro_v = 5'b11111;
+            @(posedge clk);
+            #1;
+            quiet = 1'b0;
+            check(outstanding == 0, "all random packets delivered once, unchanged, on the right port");
         end
     endtask
 
@@ -499,6 +634,9 @@ module tb_gold_router;
         di_v          = {5*P{1'b0}};
         ro_v          = 5'b11111;
         pending_valid = 5'b00000;
+        quiet         = 1'b0;
+        stress_mode   = 1'b0;
+        seed          = 1;
         next_id       = 0;
         outstanding   = 0;
         delivered     = 0;
@@ -549,6 +687,29 @@ module tb_gold_router;
         arbitration_test(P_W,  5'b10010, 2'd0, 2'd1);   // E, PE       -> W
         arbitration_test(P_PE, 5'b01111, 2'd1, 2'd1);   // N, E, S, W  -> PE
 
+        $display("\n========== T6: exhaustive arbitration ==========");
+        apply_reset;
+        quiet = 1'b1;
+        arbitration_exhaustive;
+        quiet = 1'b0;
+
+        $display("\n========== T7: blocking on every output, VC0 and VC1 ==========");
+        quiet = 1'b1;
+        block_case(P_S,  2'd1, 2'd0, 1'b0);   // N output
+        block_case(P_S,  2'd1, 2'd0, 1'b1);
+        block_case(P_W,  2'd3, 2'd1, 1'b0);   // E output
+        block_case(P_W,  2'd3, 2'd1, 1'b1);
+        block_case(P_N,  2'd1, 2'd3, 1'b0);   // S output
+        block_case(P_N,  2'd1, 2'd3, 1'b1);
+        block_case(P_E,  2'd0, 2'd1, 1'b0);   // W output
+        block_case(P_E,  2'd0, 2'd1, 1'b1);
+        block_case(P_W,  2'd1, 2'd1, 1'b0);   // PE output
+        block_case(P_W,  2'd1, 2'd1, 1'b1);
+        quiet = 1'b0;
+
+        $display("\n========== T8: random stress, %0d packets, random ro ==========", STRESS_COUNT);
+        random_stress(STRESS_COUNT);
+
         repeat (5) @(posedge clk);
         $display("\n==================================================");
         $display("packets injected: %0d   delivered: %0d   in flight: %0d",
@@ -563,7 +724,7 @@ module tb_gold_router;
 
     // stop the run if packets get stuck
     initial begin
-        #200000;
+        #2000000;
         $display("ERROR: timeout, %0d packets in flight", outstanding);
         $display("tb_gold_router: FAILED");
         $finish;
