@@ -1,0 +1,10 @@
+work/
+*.shm/
+*.vcd
+*.log
+ana~
+ana_syn~
+elab~
+elab_syn~
+.dc_work/
+default.svf
