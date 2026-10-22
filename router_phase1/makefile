@@ -53,7 +53,8 @@ NETLIST_FILES = ./netlist/$(DESIGN_NAME)_syn.v
 SYN_SDF_FILE = ./netlist/$(DESIGN_NAME)_syn.sdf
 
 # List of the testbench files
-TB_FILES = ./tb/tb_$(DESIGN_NAME).v
+# compile only the testbench of TOP, e.g. make TOP=tb_gold_router sim
+TB_FILES = ./tb/$(TOP).v
 TB_SYN_FILES = ./tb/tb_$(DESIGN_NAME)_syn.v
 
 INCLUDE_DIRECTORY = ./include

@@ -18,7 +18,7 @@ localparam [1:0]    IN_BUFFER = 2'b00,
                     OUT_BUFFER = 2'b10,
                     OUT_STATUS_REG = 2'b11;
 
-localparam VC_BIT = 63; //not sure where VC bit is
+localparam VC_BIT = 63; //VC is the MSB of the packet (TA rules, packet format)
 
 reg [63:0] buffer_in, buffer_out;
 reg status_channel_in, status_channel_out; //empty or has data
@@ -36,7 +36,7 @@ wire poll_out_status = proc_rd && (addr == OUT_STATUS_REG);
 wire write_out_buffer = proc_wr && (addr == OUT_BUFFER) && !status_channel_out;
 
 //------Direction: NIC->Network------
-wire vc_match = (buffer_out[VC_BIT] != net_polarity); //CHECK (VC BIT) AND (!=) TO MAKE SURE IT ALIGHNS WITH SPEC
+wire vc_match = (buffer_out[VC_BIT] != net_polarity); //VC1 goes out when polarity = 0, VC0 when polarity = 1
 assign net_do = buffer_out;
 assign net_so = (net_ro && status_channel_out && vc_match);
 
