@@ -118,6 +118,25 @@ module tb_cardinal_nic ;
 	end
 	endtask
 
+	task wait_net_so; // wait_net_so(max_cycles);
+		input integer max_cycles;
+		integer n;
+	begin
+		#1;
+		n = 0;
+		while (!net_so && n < max_cycles) begin
+			@(posedge clk); #1;
+			n = n + 1;
+		end
+		if (!net_so) begin
+			errors = errors + 1;
+			$display("FAIL %0t: timeout waiting for net_so", $time);
+		end
+	end
+	endtask
+
+	
+
 	always @(posedge clk) begin
 		if (!reset && net_so && (net_do[63] == net_polarity)) begin   // assuming polarity bits should be opposite
 			$display("FAIL %0t: net_so asserted on wrong polarity (vc=%b pol=%b)",
@@ -127,17 +146,29 @@ module tb_cardinal_nic ;
 	end
 
 	initial begin
+		#20000;
+		$display("FAIL: global timeout");
+		$finish;
+	end
+
+	integer test_num = 0;
+	initial begin
 		$dumpfile("tb_cardinal_nic.vcd");
         $dumpvars(0, tb_cardinal_nic);
+		$shm_open("waves.shm");
+		$shm_probe("AS");      // all signals, all levels below tb
+		$timeformat(-9, 0, " ns", 0);
 
 		repeat (3) idle;
 		reset = 1'b0;
 
 		$display("--- Test 1: Reset, NIC ready to handshake ---");
+		test_num = 1;
 		check(net_ri, 1'b1, "net_ri high after reset");
 		check(net_so, 1'b0, "net_so low after reset");
 
 		$display("--- Test 2: PE writes a packet, network takes it ---");
+		test_num = 2;
 		pe_read(2'b11);
 		@(posedge clk); #1;                 
 		check(d_out, 64'd0, "out status empty");
@@ -150,7 +181,7 @@ module tb_cardinal_nic ;
 		pe_off;
 
 		net_read;                           // net_ro = 1
-		wait (net_so);                      // add a timeout fork if this might hang
+		wait_net_so(10);
 		check(net_do, 64'h1000_0000_DEAD_BEEF, "net_do matches written packet");
 		@(negedge clk);
 		net_off(2);
@@ -160,17 +191,57 @@ module tb_cardinal_nic ;
 		pe_off;
 
 		$display("--- Test 3: PE writes multiple packets, test fullness ---");
+		test_num = 3;
 		pe_write(2'b10, 64'h0000_0000_AAAA_AAAA);
 		pe_write(2'b10, 64'h0000_0000_DEAD_BEEF);
 		pe_off;
+		pe_read(2'b11);
+		@(posedge clk); #1;
+		check(d_out, 64'd1, "out status still full after 2nd write");
+		check(net_do, 64'h0000_0000_AAAA_AAAA, "net_do still holds first packet");
+		pe_off;
 		net_read;                           // net_ro = 1
-		wait (net_so);                      // add a timeout fork if this might hang
+		wait_net_so(10);
 		check(net_do, 64'h0000_0000_AAAA_AAAA, "buffer never empties, Net read first data");
+		@(negedge clk);
+		net_off(2);
+		pe_read(2'b11);
+		@(posedge clk); #1;
+		check(d_out, 64'd0, "out status empty after send");
+		pe_off;
+		net_read;                           // give 2nd packet every chance to leak out
+		repeat (4) begin
+			@(posedge clk); #1;
+			check(net_so, 1'b0, "second packet never sent");
+		end
+		net_off(2);
+
+		$display("--- Test 3b: Output blocked while net_ro = 0 ---");
+		pe_write(2'b10, 64'h0000_0000_3333_3333);
+		pe_off;
+		repeat (4) begin                    // covers both polarities
+			@(posedge clk); #1;
+			check(net_so, 1'b0, "net_ro=0: net_so held low");
+		end
+		net_read;
+		wait_net_so(10);
+		check(net_do, 64'h0000_0000_3333_3333, "net_ro=1: packet goes out");
+		@(negedge clk);
+		net_off(2);
+
+		$display("--- Test 3c: VC1 packet leaves only on polarity 0 ---");
+		pe_write(2'b10, 64'h8000_0000_4444_4444);
+		pe_off;
+		net_read;
+		wait_net_so(10);
+		check(net_polarity, 1'b0, "VC1 sent on polarity 0");
+		check(net_do, 64'h8000_0000_4444_4444, "VC1 packet data");
 		@(negedge clk);
 		net_off(2);
 
 		
 		$display("--- Test 4: Network to PE ---");
+		test_num = 4;
 		net_write(64'h0000_0000_BEEF_DEAD);
 		net_off(1);
 		@(posedge clk); #1;
@@ -186,7 +257,17 @@ module tb_cardinal_nic ;
 		check(d_out, 64'd0, "buffer empty: PE reads empty");
 		pe_off;
 
-		$display("--- Test 5: Network writes multiple, test fullness ---");
+		$display("--- Test 4b: Read empty input buffer ---");
+		pe_read(2'b00);
+		@(posedge clk); #1;
+		check(d_out, 64'd0, "read of empty in buffer returns 0");
+		pe_read(2'b01);
+		@(posedge clk); #1;
+		check(d_out, 64'd0, "in status stays empty");
+		pe_off;
+
+		$display("--- Test 5 (robustness): net_si asserted while net_ri = 0 ---");
+		test_num = 5;
 		net_write(64'hAAAA_AAAA_AAAA_AAAA);
 		net_write(64'h0000_0000_BEEF_DEAD);
 		net_off(1);
@@ -196,6 +277,7 @@ module tb_cardinal_nic ;
 		pe_off;
 
 		$display("--- Test 6: Simultaneous buffer behavior ---");
+		test_num = 6;
 		reset = 1'b1;
 		repeat (2) idle;
 		reset = 1'b0;
@@ -212,7 +294,7 @@ module tb_cardinal_nic ;
 		fork
 			begin
 				net_read;                           // net_ro = 1
-				wait (net_so);                      // add a timeout fork if this might hang
+				wait_net_so(10);
 				check(net_do, 64'h0000_0000_AAAA_AAAA, "Net reads output buffer");
 				@(negedge clk);
 				net_off(2);
@@ -220,13 +302,52 @@ module tb_cardinal_nic ;
 			begin
 				pe_read(2'b01);
 				@(posedge clk); #1;
-				check(d_out, 64'd1, "buffer empty: PE reads full");
+				check(d_out, 64'd1, "buffer full: PE reads full");
 				pe_read(2'b00);
 				@(posedge clk); #1;
 				check(d_out, 64'h0000_0000_DEAD_BEEF, "PE reads input buffer");
 				pe_off;
 			end
 		join
+
+
+		$display("--- Test 7: Reset clears state ---");
+		test_num = 7;
+		fork
+			begin
+				net_write(64'h0000_0000_1111_1111);
+				net_off(1);
+			end
+			begin
+				pe_write(2'b10, 64'h0000_0000_2222_2222);
+				pe_off;
+			end
+		join
+		@(posedge clk); #1;
+		check(net_ri, 1'b0, "pre-reset: in buffer full");
+		pe_read(2'b11);
+		@(posedge clk); #1;
+		check(d_out, 64'd1, "pre-reset: out buffer full");
+		pe_off;
+
+		reset = 1'b1;
+		repeat (2) idle;
+		reset = 1'b0;
+
+		check(net_ri, 1'b1, "after reset: net_ri is high");
+		pe_read(2'b01);
+		@(posedge clk); #1;
+		check(d_out, 64'd0, "after reset: in status empty");
+		pe_read(2'b11);
+		@(posedge clk); #1;
+		check(d_out, 64'd0, "after reset: out status empty");
+		pe_off;
+		net_read;                           // net_ro high: nothing should go out
+		repeat (2) begin
+			@(posedge clk); #1;
+			check(net_so, 1'b0, "after reset: net_so is low");
+		end
+		net_off(2);
 
 
 		if (errors) $display("Encountered %d errors", errors);

@@ -41,7 +41,7 @@
 
 
 # top level module
-DESIGN_NAME = cardinal_nic
+DESIGN_NAME = gold_mesh_4x4
 TOP = tb_$(DESIGN_NAME)
 TOP_SYN = tb_$(DESIGN_NAME)_syn
 

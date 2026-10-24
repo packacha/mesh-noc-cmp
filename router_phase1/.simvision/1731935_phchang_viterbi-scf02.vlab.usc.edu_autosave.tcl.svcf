@@ -1,0 +1,331 @@
+
+#
+# Preferences
+#
+preferences set plugin-enable-svdatabrowser-new 1
+preferences set plugin-enable-groupscope 0
+preferences set plugin-enable-interleaveandcompare 0
+preferences set plugin-enable-waveformfrequencyplot 0
+#
+# Groups
+#
+catch {group new -name {edi[55:48]} -overlay 0}
+group using {edi[55:48]}
+group set -overlay 0
+group set -comment {}
+group clear 0 end
+
+group insert \
+    {simulator::tb_gold_router.dut.edi[55], simulator::tb_gold_router.dut.edi[54], simulator::tb_gold_router.dut.edi[53], simulator::tb_gold_router.dut.edi[52], simulator::tb_gold_router.dut.edi[51], simulator::tb_gold_router.dut.edi[50], simulator::tb_gold_router.dut.edi[49], simulator::tb_gold_router.dut.edi[48]}
+
+#
+# Mnemonic Maps
+#
+mmap new  -reuse -name {Boolean as Logic} -radix %b -contents {{%c=FALSE -edgepriority 1 -shape low}
+{%c=TRUE -edgepriority 1 -shape high}}
+mmap new  -reuse -name {Example Map} -radix %x -contents {{%b=11???? -bgcolor orange -label REG:%x -linecolor yellow -shape bus}
+{%x=1F -bgcolor red -label ERROR -linecolor white -shape EVENT}
+{%x=2C -bgcolor red -label ERROR -linecolor white -shape EVENT}
+{%x=* -label %x -linecolor gray -shape bus}}
+
+#
+# Design Browser windows
+#
+if {[catch {window new WatchList -name "Design Browser 1" -geometry 730x500+615+365}] != ""} {
+    window geometry "Design Browser 1" 730x500+615+365
+}
+window target "Design Browser 1" on
+browser using {Design Browser 1}
+browser set -scope  simulator::tb_gold_router.dut 
+browser set \
+    -signalsort name
+browser yview see  simulator::tb_gold_router.dut 
+browser timecontrol set -lock 0
+
+#
+# Waveform windows
+#
+if {[catch {window new WaveWindow -name "Waveform 1" -geometry 1985x1360+223+34}] != ""} {
+    window geometry "Waveform 1" 1985x1360+223+34
+}
+window target "Waveform 1" on
+waveform using {Waveform 1}
+waveform sidebar visibility none
+waveform set \
+    -primarycursor TimeA \
+    -signalnames name \
+    -signalwidth 175 \
+    -units ps \
+    -valuewidth 128
+waveform baseline set -time 0
+
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.test_name[192:1]}
+	} ]
+waveform format $id -radix %a
+set id [waveform add -signals  {
+	simulator::tb_gold_router.test_num
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.clk
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.polarity
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.reset
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.wdi[63:0]}
+	} ]
+waveform hierarchy collapse $id
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.edo[63:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.pedi[63:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.wdo[63:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.edi[63:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.ndo[63:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.sdi[63:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.pedo[63:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.ndi[63:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.sdo[63:0]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.esi
+	} ]
+
+set groupId0 [waveform add -groups {{edi[55:48]}}]
+
+set id [waveform add -signals  {
+	{{simulator::tb_gold_router.dut.wdo[55], simulator::tb_gold_router.dut.wdo[54], simulator::tb_gold_router.dut.wdo[53], simulator::tb_gold_router.dut.wdo[52], simulator::tb_gold_router.dut.wdo[51], simulator::tb_gold_router.dut.wdo[50], simulator::tb_gold_router.dut.wdo[49], simulator::tb_gold_router.dut.wdo[48]}}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.wso
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.wri
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.wro
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.wsi
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.so_v[4:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.si_v[4:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.ro_v[4:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.ri_v[4:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.edo[63:0]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.eri
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.ero
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.eso
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.dut.pedo[63:0]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.peri
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.pero
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.pesi
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.ssi
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.nso
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.nsi
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.nro
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.dut.nri
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.LOG_DEPTH
+	} ]
+waveform hierarchy collapse $id
+set id [waveform add -signals  {
+	simulator::tb_gold_router.MAX_PACKETS
+	} ]
+waveform hierarchy collapse $id
+set id [waveform add -signals  {
+	simulator::tb_gold_router.P
+	} ]
+waveform hierarchy collapse $id
+set id [waveform add -signals  {
+	simulator::tb_gold_router.P_E
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.P_N
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.P_PE
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.P_S
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.P_W
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.RTR_X[1:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.RTR_Y[1:0]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.STRESS_COUNT
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.arrival_count[0:4]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.arrival_id[0:40959]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.arrival_source[0:40959]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.capture_time[0:8191]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.check_latency[0:8191]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.delivered
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.di_v[319:0]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.discarded[0:8191]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.do_v[319:0]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.drive_port
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.errors
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.expected_packet[0:8191]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.expected_port[0:8191]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.first_stream_id
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.in_flight[0:8191]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.initial_seed
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.injected_port[0:8191]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.k
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.last_flow_id[0:49]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.model_priority[0:9]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.monitor_port
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.next_id
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.outstanding
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.pending_id[0:4]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.pending_packet[0:4]}
+	} ]
+set id [waveform add -signals  {
+	{simulator::tb_gold_router.pending_valid[4:0]}
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.quiet
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.seed
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.stale_count
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.stress_mode
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.vc_hold_active
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.vc_hold_port
+	} ]
+set id [waveform add -signals  {
+	simulator::tb_gold_router.vc_hold_vc
+	} ]
+
+waveform xview limits 658810ps 716230ps
+
+#
+# Waveform Window Links
+#
+
+#
+# Console windows
+#
+console set -windowname Console
+window geometry Console 730x250+261+564
+
+#
+# Layout selection
+#

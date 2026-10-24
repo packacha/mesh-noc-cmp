@@ -1,0 +1,101 @@
+*** Message Type: info ***
+When: Fri Oct 23 07:11:17 PM PDT 2026
+SimVision started.
+Version: TOOL:  simvision(64)   25.09-s001
+User: phchang
+Host: viterbi-scf02.vlab.usc.edu
+Platform: Linux/x86_64/5.14.0-611.55.1.el9_7.x86_64
+Started: Fri Oct 23 07:11:17 PM PDT 2026
+Command: /tools/cadence/XCELIUM2509/tools.lnx86/simvision/bin/64bit/simvision.exe -connect dc:viterbi-scf02.vlab.usc.edu:60023 -64BIT -nocopyright
+Work Directory: /home/phchang@vlab.usc.edu/ee577b/ee577b_project/router_phase1
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:11:20 PM PDT 2026
+Create browser window: "Design Browser 1"
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:11:34 PM PDT 2026
+Create console window: "Console"
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:13:12 PM PDT 2026
+Connect to Simulator
+      Design: work.tb_cardinal_nic
+   Languages: verilog
+   Simulator: NC-Sim
+     Version: TOOL:       ncsim(64)       15.20-s086
+        User: phchang
+        Host: viterbi-scf02.vlab.usc.edu
+Time Started: Fri Oct 23 07:11:12 PM PDT 2026
+  Process ID: 1372337
+   Directory: /home/phchang@vlab.usc.edu/ee577b/ee577b_project/router_phase1
+     Command: ncsim -STATUS -NOCOPYRIGHT -MESSAGES -NCFATAL INVSUP -NOWARN DLBRLK -TCL -NOLOG -NOKEY -INPUT ./scripts/runscript.tcl -GUI work.tb_cardinal_nic
+
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:13:13 PM PDT 2026
+Create utility window: "Properties"
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:13:21 PM PDT 2026
+Create waveform window: "Waveform 1"
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:41:13 PM PDT 2026
+Create source window: "Source Browser 1"
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:41:28 PM PDT 2026
+Delete source window: "Source Browser 1"
+ 
+*** Message Type: error ***
+When: Fri Oct 23 07:41:34 PM PDT 2026
+invalid command name "::.srcBrowser0"
+    while executing
+"::.srcBrowser0 _updateSimMenu"
+    (in namespace inscope "::SVToolWindow" script line 1)
+    invoked from within
+"namespace inscope ::SVToolWindow {::.srcBrowser0 _updateSimMenu}"
+    ("after" script)
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:55:36 PM PDT 2026
+Create source window: "Source Browser 2"
+ 
+*** Message Type: info ***
+When: Fri Oct 23 07:55:50 PM PDT 2026
+Delete source window: "Source Browser 2"
+ 
+*** Message Type: error ***
+When: Fri Oct 23 07:55:56 PM PDT 2026
+invalid command name "::.srcBrowser1"
+    while executing
+"::.srcBrowser1 _updateSimMenu"
+    (in namespace inscope "::SVToolWindow" script line 1)
+    invoked from within
+"namespace inscope ::SVToolWindow {::.srcBrowser1 _updateSimMenu}"
+    ("after" script)
+ 
+*** Message Type: info ***
+When: Fri Oct 23 08:26:42 PM PDT 2026
+Delete waveform window: "Waveform 1"
+ 
+*** Message Type: info ***
+When: Fri Oct 23 08:26:54 PM PDT 2026
+Exit NC-Sim: user
+      Design: work.tb_cardinal_nic
+   Languages: verilog
+   Simulator: NC-Sim
+     Version: TOOL:       ncsim(64)       15.20-s086
+        User: phchang
+        Host: viterbi-scf02.vlab.usc.edu
+Time Started: Fri Oct 23 07:11:12 PM PDT 2026
+  Process ID: 1372337
+   Directory: /home/phchang@vlab.usc.edu/ee577b/ee577b_project/router_phase1
+     Command: ncsim -STATUS -NOCOPYRIGHT -MESSAGES -NCFATAL INVSUP -NOWARN DLBRLK -TCL -NOLOG -NOKEY -INPUT ./scripts/runscript.tcl -GUI work.tb_cardinal_nic
+
+ 
+*** Message Type: info ***
+When: Fri Oct 23 08:26:54 PM PDT 2026
+SimVision Exit.
+ 

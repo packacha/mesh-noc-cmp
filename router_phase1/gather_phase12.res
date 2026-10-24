@@ -1,0 +1,15 @@
+Phase=12, Time=1042, Destination=12, Source=8, Packet Value=8c0000080000000c
+Phase=12, Time=1046, Destination=12, Source=4, Packet Value=0c0000040000000c
+Phase=12, Time=1050, Destination=12, Source=13, Packet Value=8c00000d0000000c
+Phase=12, Time=1054, Destination=12, Source=0, Packet Value=0c0000000000000c
+Phase=12, Time=1058, Destination=12, Source=9, Packet Value=8c0000090000000c
+Phase=12, Time=1062, Destination=12, Source=5, Packet Value=0c0000050000000c
+Phase=12, Time=1066, Destination=12, Source=14, Packet Value=8c00000e0000000c
+Phase=12, Time=1070, Destination=12, Source=1, Packet Value=0c0000010000000c
+Phase=12, Time=1074, Destination=12, Source=10, Packet Value=8c00000a0000000c
+Phase=12, Time=1078, Destination=12, Source=6, Packet Value=0c0000060000000c
+Phase=12, Time=1082, Destination=12, Source=15, Packet Value=8c00000f0000000c
+Phase=12, Time=1086, Destination=12, Source=2, Packet Value=0c0000020000000c
+Phase=12, Time=1090, Destination=12, Source=11, Packet Value=8c00000b0000000c
+Phase=12, Time=1094, Destination=12, Source=7, Packet Value=0c0000070000000c
+Phase=12, Time=1102, Destination=12, Source=3, Packet Value=0c0000030000000c

@@ -101,6 +101,19 @@ module tb_gold_router;
     reg     quiet;                  // 1 = do not print every delivered packet
     reg     stress_mode;            // 1 = ro driven randomly (T8)
     integer seed;
+    integer initial_seed;
+
+    // T8+ ordering: last delivered id per (input, VC, output) flow
+    integer last_flow_id [0:49];    // index in*10 + vc*5 + out
+
+    // T10: packets that were inside the router when reset hit
+    reg     discarded    [0:MAX_PACKETS-1];
+    integer stale_count;
+
+    // T9: per-VC ro hold
+    reg     vc_hold_active;
+    integer vc_hold_port;
+    reg     vc_hold_vc;
 
     function [8*2:1] port_name;
         input integer index;
@@ -252,11 +265,17 @@ module tb_gold_router;
         input [P-1:0]   packet;
         integer         id;
         integer         log_index;
+        integer         flow;
         begin
             id = packet[31:0];
-            if (id < 0 || id >= next_id) begin
+                        if (id < 0 || id >= next_id) begin
                 errors = errors + 1;
                 $display("ERROR %0t: %s delivered unknown packet %h", $time, port_name(port), packet);
+            end else if (discarded[id]) begin
+                errors      = errors + 1;
+                stale_count = stale_count + 1;
+                $display("ERROR %0t: %s delivered id %0d, which was in the router when reset was asserted",
+                         $time, port_name(port), id);
             end else if (!in_flight[id]) begin
                 errors = errors + 1;
                 $display("ERROR %0t: %s delivered packet id %0d twice", $time, port_name(port), id);
@@ -286,6 +305,16 @@ module tb_gold_router;
                     $display("%0t  OUT %s  id=%0d  from %s  VC%0d  pkt=%h  (in at %0t)",
                              $time, port_name(port), id, port_name(injected_port[id]),
                              packet[P-1], packet, capture_time[id]);
+                                flow = injected_port[id]*10 + expected_packet[id][P-1]*5 + expected_port[id];
+
+                if (id < last_flow_id[flow]) begin
+                    errors = errors + 1;
+                    $display("ERROR %0t: id %0d out of order on flow %s VC%0d -> %s (id %0d already delivered)",
+                             $time, id, port_name(injected_port[id]), expected_packet[id][P-1],
+                             port_name(expected_port[id]), last_flow_id[flow]);
+                end else begin
+                    last_flow_id[flow] = id;
+                end
 
                 in_flight[id] = 1'b0;
                 outstanding   = outstanding - 1;
@@ -608,6 +637,68 @@ module tb_gold_router;
         end
     endtask
 
+    // T9: block one VC of an output, check the other VC on the same output
+    // still flows with normal latency, then release and drain in order
+    task vc_independence_case;
+        input integer in_blocked;
+        input integer in_open;
+        input [1:0]   dest_x;
+        input [1:0]   dest_y;
+        input         blocked_vc;
+        integer       out_port;
+        integer       first_blocked;
+        integer       last_open;
+        integer       blocked_start;
+        integer       k;
+        begin
+            out_port = reference_route(dest_x, dest_y);
+            $display("-- %s output: VC%0d held (ro=0 in its phase) from %s, VC%0d open from %s",
+                     port_name(out_port), blocked_vc, port_name(in_blocked),
+                     ~blocked_vc, port_name(in_open));
+
+            @(posedge clk); #1;
+            vc_hold_port   = out_port;
+            vc_hold_vc     = blocked_vc;
+            vc_hold_active = 1'b1;
+            @(posedge clk); #1;
+
+            first_blocked = next_id;
+            send(in_blocked, blocked_vc, dest_x, dest_y, 1'b0);
+            send(in_blocked, blocked_vc, dest_x, dest_y, 1'b0);
+            for (k = 0; k < 4; k = k + 1)
+                send(in_open, ~blocked_vc, dest_x, dest_y, 1'b1);
+            last_open = next_id - 1;
+
+            k = 0;
+            while (in_flight[last_open] && k < 100) begin
+                @(posedge clk);
+                k = k + 1;
+            end
+            repeat (8) @(posedge clk);
+            #1;
+            check(!in_flight[last_open], "open VC delivered while other VC blocked");
+            check(in_flight[first_blocked] && in_flight[first_blocked + 1],
+                  "blocked VC held while ro = 0 in its phase");
+            check(outstanding == 2, "only the blocked VC packets remain");
+
+            blocked_start = arrival_count[out_port];
+            @(posedge clk); #1;
+            vc_hold_active = 1'b0;
+            @(negedge clk) ro_v[out_port] = 1'b1;
+            wait_idle;
+            for (k = 0; k < 2; k = k + 1)
+                check(arrival_id[out_port*LOG_DEPTH + blocked_start + k] == first_blocked + k,
+                      "blocked VC drains in order after release");
+        end
+    endtask
+
+    // T9: ro = 0 only on edges that serve vc_hold_vc. The next edge serves
+    // VC ~polarity, so ro = 0 exactly when ~polarity == vc_hold_vc
+    always @(negedge clk) begin
+        if (vc_hold_active)
+            ro_v[vc_hold_port] <= (polarity == vc_hold_vc);
+    end
+
     // round 1 and 2 on VC0 show the priority change, round 3 on VC1 shows
     // VC1 keeps its own priority
     task arbitration_test;
@@ -624,10 +715,80 @@ module tb_gold_router;
         end
     endtask
 
+        // T10: TB-side bookkeeping for a reset: everything in flight is dropped
+    task discard_all;
+        integer d;
+        begin
+            pending_valid = 5'b00000;
+            for (d = 0; d < next_id; d = d + 1)
+                if (in_flight[d]) begin
+                    in_flight[d] = 1'b0;
+                    discarded[d] = 1'b1;
+                end
+            outstanding = 0;
+        end
+    endtask
+
+    // T10: fill buffers behind blocked outputs, reset, check nothing old
+    // comes out and the router accepts new traffic with normal latency
+    task reset_during_traffic;
+        begin
+            $display("-- E and S outputs blocked, buffers filled, reset asserted mid-traffic");
+            @(negedge clk) begin
+                ro_v[P_E] = 1'b0;
+                ro_v[P_S] = 1'b0;
+            end
+
+            // W -> E: output buffer and input buffer, both VCs
+            send(P_W, 1'b0, 2'd3, 2'd1, 1'b0);
+            send(P_W, 1'b1, 2'd3, 2'd1, 1'b0);
+            send(P_W, 1'b0, 2'd3, 2'd1, 1'b0);
+            send(P_W, 1'b1, 2'd3, 2'd1, 1'b0);
+            // N -> S: same
+            send(P_N, 1'b0, 2'd1, 2'd3, 1'b0);
+            send(P_N, 1'b1, 2'd1, 2'd3, 1'b0);
+            send(P_N, 1'b0, 2'd1, 2'd3, 1'b0);
+            send(P_N, 1'b1, 2'd1, 2'd3, 1'b0);
+            // PE -> E: stuck in PE input buffers behind the full E output
+            send(P_PE, 1'b0, 2'd3, 2'd1, 1'b0);
+            send(P_PE, 1'b1, 2'd3, 2'd1, 1'b0);
+            // moving traffic on open outputs
+            send(P_E, 1'b0, 2'd0, 2'd1, 1'b0);   // -> W
+            send(P_S, 1'b1, 2'd1, 2'd1, 1'b0);   // -> PE
+
+            @(posedge clk); #1;
+            check(outstanding >= 10, "packets buffered in the router when reset hits");
+            stale_count = 0;
+            discard_all;
+            ro_v = 5'b11111;      // open everything so stale data would show
+            apply_reset;          // asserts reset on the next negedge
+
+            repeat (20) @(posedge clk);
+            #1;
+            check(stale_count == 0, "no packet from before reset came out");
+            @(negedge clk);
+            check(ri_v === 5'b11111, "all ri = 1 after reset (one VC phase)");
+            @(negedge clk);
+            check(ri_v === 5'b11111, "all ri = 1 after reset (other VC phase)");
+
+            // the paths that were full must work again with 2-cycle latency
+            send(P_W, 1'b0, 2'd3, 2'd1, 1'b1);
+            send(P_W, 1'b1, 2'd3, 2'd1, 1'b1);
+            send(P_N, 1'b0, 2'd1, 2'd3, 1'b1);
+            send(P_N, 1'b1, 2'd1, 2'd3, 1'b1);
+            wait_idle;
+            check(outstanding == 0, "new traffic after reset delivered");
+        end
+    endtask
+
     integer k;
     integer first_stream_id;
+    integer        test_num; 
+    reg [8*24:1]   test_name;
 
     initial begin
+        $shm_open("waves.shm");
+        $shm_probe(tb_gold_router, "AS");
         $timeformat(-9, 0, " ns", 8);
         reset         = 1'b1;
         si_v          = 5'b00000;
@@ -636,20 +797,30 @@ module tb_gold_router;
         pending_valid = 5'b00000;
         quiet         = 1'b0;
         stress_mode   = 1'b0;
-        seed          = 1;
+        if (!$value$plusargs("seed=%d", seed)) seed = 1;
+        initial_seed   = seed;
+        vc_hold_active = 1'b0;
+        stale_count    = 0;
+        $display("random seed = %0d", initial_seed);
         next_id       = 0;
         outstanding   = 0;
         delivered     = 0;
         errors        = 0;
         for (k = 0; k < 5; k = k + 1)
             arrival_count[k] = 0;
-        for (k = 0; k < MAX_PACKETS; k = k + 1)
+        for (k = 0; k < MAX_PACKETS; k = k + 1) begin
             in_flight[k] = 1'b0;
+            discarded[k] = 1'b0;
+        end
+        for (k = 0; k < 50; k = k + 1)
+            last_flow_id[k] = -1;
 
-        $display("\n========== T1: reset ==========");
+        $display("\n========== T1: reset ==========%0t", $time);
+        test_num = 1; test_name = "T1 reset";
         apply_reset;
 
-        $display("\n========== T2: routing (every XY turn, VC0 and VC1) ==========");
+        $display("\n========== T2: routing (every XY turn, VC0 and VC1) ==========%0t", $time);
+        test_num = 2; test_name = "T2: routing";
         route_case(P_N,  2'd1, 2'd2);       // N in -> S
         route_case(P_N,  2'd1, 2'd1);       // N in -> PE
         route_case(P_S,  2'd1, 2'd0);       // S in -> N
@@ -667,7 +838,8 @@ module tb_gold_router;
         route_case(P_PE, 2'd1, 2'd0);       // PE in -> N
         route_case(P_PE, 2'd1, 2'd3);       // PE in -> S
 
-        $display("\n========== T3: VC multiplexing, 8 packets W -> E back to back ==========");
+        $display("\n========== T3: VC multiplexing, 8 packets W -> E back to back ==========%0t", $time);
+        test_num = 3; test_name = " T3: VC multiplexing";
         first_stream_id = next_id;
         for (k = 0; k < 8; k = k + 1)
             send(P_W, k % 2, 2'd3, 2'd1, 1'b1);
@@ -676,10 +848,12 @@ module tb_gold_router;
             check(capture_time[first_stream_id + k] - capture_time[first_stream_id + k - 1] == 4,
                   "next packet accepted the next cycle (VC0/VC1 alternate)");
 
-        $display("\n========== T4: handshake with blocking ==========");
+        $display("\n========== T4: handshake with blocking ==========%0t", $time);
+        test_num = 4; test_name = " T4: handshake with blocking";
         block_case(P_PE, 2'd3, 2'd1, 1'b0);
 
-        $display("\n========== T5: arbitration ==========");
+        $display("\n========== T5: arbitration ==========%0t", $time);
+        test_num = 5; test_name = " T5: arbitration";
         apply_reset;
         arbitration_test(P_N,  5'b11110, 2'd1, 2'd0);   // E, S, W, PE -> N
         arbitration_test(P_E,  5'b11000, 2'd3, 2'd1);   // W, PE       -> E
@@ -687,13 +861,15 @@ module tb_gold_router;
         arbitration_test(P_W,  5'b10010, 2'd0, 2'd1);   // E, PE       -> W
         arbitration_test(P_PE, 5'b01111, 2'd1, 2'd1);   // N, E, S, W  -> PE
 
-        $display("\n========== T6: exhaustive arbitration ==========");
+        $display("\n========== T6: exhaustive arbitration ==========%0t", $time);
+        test_num = 6; test_name = " T6: exhaustive arbitration";
         apply_reset;
         quiet = 1'b1;
         arbitration_exhaustive;
         quiet = 1'b0;
 
-        $display("\n========== T7: blocking on every output, VC0 and VC1 ==========");
+        $display("\n========== T7: blocking on every output, VC0 and VC1 ==========%0t", $time);
+        test_num = 7; test_name = " T7: blocking on every output";
         quiet = 1'b1;
         block_case(P_S,  2'd1, 2'd0, 1'b0);   // N output
         block_case(P_S,  2'd1, 2'd0, 1'b1);
@@ -707,17 +883,39 @@ module tb_gold_router;
         block_case(P_W,  2'd1, 2'd1, 1'b1);
         quiet = 1'b0;
 
-        $display("\n========== T8: random stress, %0d packets, random ro ==========", STRESS_COUNT);
+        $display("\n========== T8: random stress, %0d packets, random ro ==========%0t", STRESS_COUNT, $time);
+        test_num = 8; test_name = " T8: random stress";
         random_stress(STRESS_COUNT);
+
+        $display("\n========== T9: VC independence on every output ==========%0t", $time);
+        test_num = 9; test_name = " T9: VC independence on every output";
+        quiet = 1'b1;
+        vc_independence_case(P_S,  P_E,  2'd1, 2'd0, 1'b0);   // N output
+        vc_independence_case(P_S,  P_E,  2'd1, 2'd0, 1'b1);
+        vc_independence_case(P_W,  P_PE, 2'd3, 2'd1, 1'b0);   // E output
+        vc_independence_case(P_W,  P_PE, 2'd3, 2'd1, 1'b1);
+        vc_independence_case(P_N,  P_E,  2'd1, 2'd3, 1'b0);   // S output
+        vc_independence_case(P_N,  P_E,  2'd1, 2'd3, 1'b1);
+        vc_independence_case(P_E,  P_PE, 2'd0, 2'd1, 1'b0);   // W output
+        vc_independence_case(P_E,  P_PE, 2'd0, 2'd1, 1'b1);
+        vc_independence_case(P_N,  P_W,  2'd1, 2'd1, 1'b0);   // PE output
+        vc_independence_case(P_N,  P_W,  2'd1, 2'd1, 1'b1);
+        vc_independence_case(P_W,  P_W,  2'd3, 2'd1, 1'b0);   // same input, both VCs
+        vc_independence_case(P_W,  P_W,  2'd3, 2'd1, 1'b1);
+        quiet = 1'b0;
+
+        $display("\n========== T10: reset during traffic ==========%0t", $time);
+        test_num = 10; test_name = " T10: reset during traffic";
+        reset_during_traffic;
 
         repeat (5) @(posedge clk);
         $display("\n==================================================");
         $display("packets injected: %0d   delivered: %0d   in flight: %0d",
                  next_id, delivered, outstanding);
         if (errors == 0 && outstanding == 0)
-            $display("tb_gold_router: PASSED");
+            $display("tb_gold_router: PASSED  (seed %0d)", initial_seed);
         else
-            $display("tb_gold_router: FAILED  (%0d errors)", errors);
+            $display("tb_gold_router: FAILED  (%0d errors, seed %0d)", errors, initial_seed);
         $display("==================================================");
         $finish;
     end

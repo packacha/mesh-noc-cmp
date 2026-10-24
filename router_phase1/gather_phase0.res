@@ -1,0 +1,15 @@
+Phase=0, Time=38, Destination=0, Source=1, Packet Value=0000000100000000
+Phase=0, Time=46, Destination=0, Source=4, Packet Value=0000000400000000
+Phase=0, Time=50, Destination=0, Source=8, Packet Value=8000000800000000
+Phase=0, Time=54, Destination=0, Source=2, Packet Value=0000000200000000
+Phase=0, Time=58, Destination=0, Source=9, Packet Value=8000000900000000
+Phase=0, Time=62, Destination=0, Source=5, Packet Value=0000000500000000
+Phase=0, Time=66, Destination=0, Source=12, Packet Value=8000000c00000000
+Phase=0, Time=70, Destination=0, Source=3, Packet Value=0000000300000000
+Phase=0, Time=74, Destination=0, Source=10, Packet Value=8000000a00000000
+Phase=0, Time=78, Destination=0, Source=6, Packet Value=0000000600000000
+Phase=0, Time=82, Destination=0, Source=13, Packet Value=8000000d00000000
+Phase=0, Time=86, Destination=0, Source=7, Packet Value=0000000700000000
+Phase=0, Time=90, Destination=0, Source=11, Packet Value=8000000b00000000
+Phase=0, Time=98, Destination=0, Source=14, Packet Value=8000000e00000000
+Phase=0, Time=106, Destination=0, Source=15, Packet Value=8000000f00000000
