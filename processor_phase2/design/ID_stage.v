@@ -3,33 +3,44 @@ module ID_stage(
 
     //instruction mode select
     output          NOOP,
-    output          Rtype,
-    output          Mtype,
     output reg [0:17]   function_1hot,
 
     output [0:4]    rD,
     //Rtype instruction partitioning
-    output [0:4]    rA_Rtype,
-    output [0:4]    rB_Rtype,
+    output [0:4]    rd_rf_port0,
+    output [0:4]    rd_rf_port1,
+    output          regwr_en,
     output [0:1]    WW_Rtype,
     
     //Mtype instruction partitioning
-    output [0:15]   address_Mtype
+    output [0:15]   immediate_address,
+    output          is_load,
+    output          is_store,
+    output          wb_sel,
+    output          is_bez,
+    output          is_bnez
 );
 `include "cpu_defs.vh"
 
+//NOTE: BEZ and BNEZ are considered Mtype here because of format of instruction, not actual function
+
 wire [0:5] top6 = inst[0:5];
 assign rD = inst[6:10];
+wire [0:4] rB = inst[16:20];
 
-
-assign rA_Rtype = inst[11:15];
+assign rd_rf_port0 = inst[11:15];
 assign address_Mtype = inst[16:31];
 
 assign NOOP = (top6 == OP_VNOP);
-assign Rtype = (top6 == OP_RTYPE);
-assign Mtype = (top6 == OP_VLD) || (top6 == OP_VSD) || (top6 == OP_VBEZ) || (top6 == OP_VBNEZ);
-assign rB_Rtype = inst[16:20];
+wire Rtype = (top6 == OP_RTYPE);
+assign rd_rf_port1 = Rtype ? rB : rD;
 assign WW_Rtype = inst[24:25];
+assign regwr_en = (Rtype & |function_1hot) | is_load;
+assign is_load = (top6 == OP_VLD);
+assign wb_sel  = (top6 == OP_VLD) ? WB_MEM : WB_ALU;
+assign is_store = (top6 == OP_VSD);
+assign is_bez = (top6 == OP_VBEZ);
+assign is_bnez = (top6 == OP_VBNEZ);
 
 wire [0:5] Function_Rtype = inst[26:31];
 always @(*) begin
@@ -54,15 +65,6 @@ always @(*) begin
             FN_VSQEU:   function_1hot[F_SQEU] = 1'b1;
             FN_VSQOU:   function_1hot[F_SQOU] = 1'b1;
             FN_VSQRT:   function_1hot[F_SQRT] = 1'b1;
-            default:    function_1hot = {FN_COUNT{1'b0}};
-        endcase
-
-    end else if (Mtype) begin
-        case (top6)
-            OP_VLD:     function_1hot[F_LD] = 1'b1;
-            OP_VSD:     function_1hot[F_SD] = 1'b1;
-            OP_VBEZ:    function_1hot[F_BEZ] = 1'b1;
-            OP_VBNEZ:   function_1hot[F_BNEZ] = 1'b1;
             default:    function_1hot = {FN_COUNT{1'b0}};
         endcase
     end
