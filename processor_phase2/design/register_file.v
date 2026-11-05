@@ -29,6 +29,25 @@ module register_file (
     output [0:63] rdData1     // read port 1 data
 );
 
-    // TODO: implement the register file.
+reg [0:63] data [0:31];
 
+
+assign rdData0 = (rdAddr0 == 5'd0) ? 64'd0 : data[rdAddr0];
+assign rdData1 = (rdAddr0 == 5'd0) ? 64'd0 : data[rdAddr1];
+integer i;
+always @(posedge clk) begin
+    if (reset) begin
+        for (i = 0; i < 32; i = i + 1)
+            data[i] <= 64'd0;
+    end else if (wrEn && wrAddr != 5'd0) begin
+        if (wrByteEn[0]) data[wrAddr][0:7] <= wrData[0:7];
+        if (wrByteEn[1]) data[wrAddr][8:15] <= wrData[8:15];
+        if (wrByteEn[2]) data[wrAddr][16:23] <= wrData[16:23];
+        if (wrByteEn[3]) data[wrAddr][24:31] <= wrData[24:31];
+        if (wrByteEn[4]) data[wrAddr][32:39] <= wrData[32:39];
+        if (wrByteEn[5]) data[wrAddr][40:47] <= wrData[40:47];
+        if (wrByteEn[6]) data[wrAddr][48:55] <= wrData[48:55];
+        if (wrByteEn[7]) data[wrAddr][56:63] <= wrData[56:63];
+    end
+end
 endmodule

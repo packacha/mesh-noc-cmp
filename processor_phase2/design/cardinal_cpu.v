@@ -66,28 +66,78 @@ module cardinal_cpu (
     if_id_reg if_id(
         .clk(clk),
         .reset(reset),
-        .imem_inst(inst_in),
-        .ID_inst(ID_inst),
         .flush(ifid_flush),
-        .hold(ifid_hold)
+        .hold(ifid_hold),
+        .imem_inst(inst_in),
+        .ID_inst(ID_inst)
         );
 
     // =====================================================================
     // ID stage
     // =====================================================================
 
+    wire ID_NOOP;
+    wire ID_Rtype;
+    wire ID_Mtype;
+    wire [0:17] ID_function_1hot;
+    wire [0:4] ID_rD;
+    wire [0:4] ID_rA_Rtype;
+    wire [0:4] ID_rB_Rtype;
+    wire [0:1] ID_WW_Rtype;
+    wire [0:15] ID_address_Mtype;
 
     ID_stage ID(
         .inst(ID_inst),
-        .hold(ifid_hold)
+        .NOOP(ID_NOOP),
+        .Rtype(ID_Rtype),
+        .Mtype(ID_Mtype),
+        .function_1hot(ID_function_1hot),
+        .rD(ID_rD),
+        .rA_Rtype(ID_rA_Rtype),
+        .rB_Rtype(ID_rB_Rtype),
+        .WW_Rtype(ID_WW_Rtype),
+        .address_Mtype(ID_address_Mtype)
         );
 
     // =====================================================================
     // ID/EX-MEM register
     // =====================================================================
+    wire idexmem_flush;
+    wire idexmem_hold;
+    wire idexmem_NOOP;
+    wire idexmem_Rtype;
+    wire idexmem_Mtype;
+    wire [0:17] idexmem_function_1hot;
+    wire [0:4] idexmem_rD;
+    wire [0:4] idexmem_rA_Rtype;
+    wire [0:4] idexmem_rB_Rtype;
+    wire [0:1] idexmem_WW_Rtype;
+    wire [0:15] idexmem_address_Mtype;
+
     id_exmem_reg id_exmem(
         .clk(clk),
         .reset(reset),
+        .flush(idexmem_flush),
+        .hold(idexmem_hold),
+        NOOP(ID_NOOP),
+        Rtype(ID_Rtype),
+        Mtype(ID_Mtype),
+        function_1hot(ID_function_1hot),
+        rD(ID_rD),
+        rA_Rtype(ID_rA_Rtype),
+        rB_Rtype(ID_rB_Rtype),
+        WW_Rtype(ID_ww_Rtyp),
+        address_Mtype(ID_address_Mtype),
+
+        EX_NOOP(idexmem_NOOP),
+        EX_Rtype(idexmem_Rtype),
+        EX_Mtype(idexmem_Mtype),
+        EX_function_1hot(idexmem_function_1hot),
+        EX_rD(idexmem_rD),
+        EX_rA_Rtype(idexmem_rA_Rtype),
+        EX_rB_Rtype(idexmem_rB_Rtype),
+        EX_WW_Rtype(idexmem_WW_Rtyp),
+        EX_address_Mtype(idexmem_address_Mtype)
         );
 
     // =====================================================================
@@ -103,6 +153,8 @@ module cardinal_cpu (
     exmem_wb_reg exmem_wb(
         .clk(clk),
         .reset(reset),
+        .flush(),
+        .hold(),
     );
 
     // =====================================================================
