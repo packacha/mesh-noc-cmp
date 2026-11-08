@@ -318,4 +318,3 @@ module cardinal_cpu (
     
 
 endmodule
-`default_nettype none

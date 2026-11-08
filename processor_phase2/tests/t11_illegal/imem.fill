@@ -1,0 +1,72 @@
+80200080  //   0 (PC   0): vld r1, 128
+80400081  //   1 (PC   4): vld r2, 129
+80600082  //   2 (PC   8): vld r3, 130
+F0000000  //   3 (PC  12): vnop
+F0000000  //   4 (PC  16): vnop
+F0000000  //   5 (PC  20): vnop
+A9411006  //   6 (PC  24): vadd.b r10, r1, r2
+01401234  //   7 (PC  28): illegal -> nop    ; illegal -> nop
+A9611006  //   8 (PC  32): vadd.b r11, r1, r2
+05650000  //   9 (PC  36): illegal -> nop    ; illegal -> nop
+A9811006  //  10 (PC  40): vadd.b r12, r1, r2
+85400000  //  11 (PC  44): vsd r10, 0
+FD9FFFFF  //  12 (PC  48): illegal -> nop    ; illegal -> nop
+A9A11006  //  13 (PC  52): vadd.b r13, r1, r2
+85600001  //  14 (PC  56): vsd r11, 1
+91A00011  //  15 (PC  60): illegal -> nop    ; illegal -> nop
+A9C11006  //  16 (PC  64): vadd.b r14, r1, r2
+85800002  //  17 (PC  68): vsd r12, 2
+ADC00000  //  18 (PC  72): illegal -> nop    ; illegal -> nop
+A9E11006  //  19 (PC  76): vadd.b r15, r1, r2
+85A00003  //  20 (PC  80): vsd r13, 3
+F5E00000  //  21 (PC  84): illegal -> nop    ; illegal -> nop
+AA011006  //  22 (PC  88): vadd.b r16, r1, r2
+85C00004  //  23 (PC  92): vsd r14, 4
+F21FFFFF  //  24 (PC  96): illegal -> nop    ; illegal -> nop
+AA211006  //  25 (PC 100): vadd.b r17, r1, r2
+85E00005  //  26 (PC 104): vsd r15, 5
+AA2110C0  //  27 (PC 108): illegal -> nop    ; illegal -> nop
+AA411006  //  28 (PC 112): vadd.b r18, r1, r2
+86000006  //  29 (PC 116): vsd r16, 6
+AA4110D3  //  30 (PC 120): illegal -> nop    ; illegal -> nop
+AA611006  //  31 (PC 124): vadd.b r19, r1, r2
+86200007  //  32 (PC 128): vsd r17, 7
+AA6110FF  //  33 (PC 132): illegal -> nop    ; illegal -> nop
+AA811006  //  34 (PC 136): vadd.b r20, r1, r2
+86400008  //  35 (PC 140): vsd r18, 8
+AA8110C8  //  36 (PC 144): vmuleu.d r20, r1, r2  (illegal -> nop)    ; illegal -> nop
+AAA11006  //  37 (PC 148): vadd.b r21, r1, r2
+86600009  //  38 (PC 152): vsd r19, 9
+AAA110C9  //  39 (PC 156): vmulou.d r21, r1, r2  (illegal -> nop)    ; illegal -> nop
+AAC11006  //  40 (PC 160): vadd.b r22, r1, r2
+8680000A  //  41 (PC 164): vsd r20, 10
+AAC100D0  //  42 (PC 168): vsqeu.d r22, r1  (illegal -> nop)    ; illegal -> nop
+AAE11006  //  43 (PC 172): vadd.b r23, r1, r2
+86A0000B  //  44 (PC 176): vsd r21, 11
+AAE100D1  //  45 (PC 180): vsqou.d r23, r1  (illegal -> nop)    ; illegal -> nop
+AB011006  //  46 (PC 184): vadd.b r24, r1, r2
+86C0000C  //  47 (PC 188): vsd r22, 12
+AB0115C6  //  48 (PC 192): illegal -> nop    ; illegal -> nop
+AB211006  //  49 (PC 196): vadd.b r25, r1, r2
+86E0000D  //  50 (PC 200): vsd r23, 13
+AB2116C6  //  51 (PC 204): illegal -> nop    ; illegal -> nop
+AB411006  //  52 (PC 208): vadd.b r26, r1, r2
+8700000E  //  53 (PC 212): vsd r24, 14
+AB4117C6  //  54 (PC 216): illegal -> nop    ; illegal -> nop
+AB63F804  //  55 (PC 220): vnot.b r27, r3    ; rB field = 31 (ignored)
+8720000F  //  56 (PC 224): vsd r25, 15
+AB83F805  //  57 (PC 228): vmov.b r28, r3    ; rB field = 31 (ignored)
+87400010  //  58 (PC 232): vsd r26, 16
+ABA3F812  //  59 (PC 236): vsqrt.b r29, r3    ; rB field = 31 (ignored)
+87600011  //  60 (PC 240): vsd r27, 17
+ABC3F810  //  61 (PC 244): vsqeu.b r30, r3    ; rB field = 31 (ignored)
+87800012  //  62 (PC 248): vsd r28, 18
+ABE3F811  //  63 (PC 252): vsqou.b r31, r3    ; rB field = 31 (ignored)
+87A00013  //  64 (PC 256): vsd r29, 19
+F0000000  //  65 (PC 260): vnop
+F0000000  //  66 (PC 264): vnop
+87C00014  //  67 (PC 268): vsd r30, 20
+87E00015  //  68 (PC 272): vsd r31, 21
+F0000000  //  69 (PC 276): vnop
+F0000000  //  70 (PC 280): vnop
+00000000  //  71 (PC 284): end

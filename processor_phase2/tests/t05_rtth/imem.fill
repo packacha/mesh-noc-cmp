@@ -1,0 +1,63 @@
+80200080  //   0 (PC   0): vld r1, 128
+80400081  //   1 (PC   4): vld r2, 129
+80600082  //   2 (PC   8): vld r3, 130
+80800083  //   3 (PC  12): vld r4, 131
+80A00084  //   4 (PC  16): vld r5, 132
+F0000000  //   5 (PC  20): vnop
+F0000000  //   6 (PC  24): vnop
+F0000000  //   7 (PC  28): vnop
+A941000D  //   8 (PC  32): vrtth.b r10, r1
+A961004D  //   9 (PC  36): vrtth.h r11, r1
+A981008D  //  10 (PC  40): vrtth.w r12, r1
+85400000  //  11 (PC  44): vsd r10, 0
+A9A100CD  //  12 (PC  48): vrtth.d r13, r1
+85600001  //  13 (PC  52): vsd r11, 1
+A9C2000D  //  14 (PC  56): vrtth.b r14, r2
+85800002  //  15 (PC  60): vsd r12, 2
+A9E2004D  //  16 (PC  64): vrtth.h r15, r2
+85A00003  //  17 (PC  68): vsd r13, 3
+AA02008D  //  18 (PC  72): vrtth.w r16, r2
+85C00004  //  19 (PC  76): vsd r14, 4
+AA2200CD  //  20 (PC  80): vrtth.d r17, r2
+85E00005  //  21 (PC  84): vsd r15, 5
+AA43000D  //  22 (PC  88): vrtth.b r18, r3
+86000006  //  23 (PC  92): vsd r16, 6
+AA63004D  //  24 (PC  96): vrtth.h r19, r3
+86200007  //  25 (PC 100): vsd r17, 7
+AA83008D  //  26 (PC 104): vrtth.w r20, r3
+86400008  //  27 (PC 108): vsd r18, 8
+AAA300CD  //  28 (PC 112): vrtth.d r21, r3
+86600009  //  29 (PC 116): vsd r19, 9
+AAC4000D  //  30 (PC 120): vrtth.b r22, r4
+8680000A  //  31 (PC 124): vsd r20, 10
+AAE4004D  //  32 (PC 128): vrtth.h r23, r4
+86A0000B  //  33 (PC 132): vsd r21, 11
+AB04008D  //  34 (PC 136): vrtth.w r24, r4
+86C0000C  //  35 (PC 140): vsd r22, 12
+AB2400CD  //  36 (PC 144): vrtth.d r25, r4
+86E0000D  //  37 (PC 148): vsd r23, 13
+AB45000D  //  38 (PC 152): vrtth.b r26, r5
+8700000E  //  39 (PC 156): vsd r24, 14
+AB65004D  //  40 (PC 160): vrtth.h r27, r5
+8720000F  //  41 (PC 164): vsd r25, 15
+AB85008D  //  42 (PC 168): vrtth.w r28, r5
+87400010  //  43 (PC 172): vsd r26, 16
+ABA500CD  //  44 (PC 176): vrtth.d r29, r5
+87600011  //  45 (PC 180): vsd r27, 17
+ABC1010D  //  46 (PC 184): vrtth.ub r30, r1
+87800012  //  47 (PC 188): vsd r28, 18
+ABE1024D  //  48 (PC 192): vrtth.dh r31, r1
+87A00013  //  49 (PC 196): vsd r29, 19
+A941038D  //  50 (PC 200): vrtth.ew r10, r1
+87C00014  //  51 (PC 204): vsd r30, 20
+A96104CD  //  52 (PC 208): vrtth.od r11, r1
+87E00015  //  53 (PC 212): vsd r31, 21
+A982384D  //  54 (PC 216): vrtth.h r12, r2    ; rB field = 7 (ignored)
+85400016  //  55 (PC 220): vsd r10, 22
+F0000000  //  56 (PC 224): vnop
+F0000000  //  57 (PC 228): vnop
+85600017  //  58 (PC 232): vsd r11, 23
+85800018  //  59 (PC 236): vsd r12, 24
+F0000000  //  60 (PC 240): vnop
+F0000000  //  61 (PC 244): vnop
+00000000  //  62 (PC 248): end

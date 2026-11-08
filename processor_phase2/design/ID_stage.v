@@ -78,7 +78,11 @@ always @(*) begin
         3'b100:  byte_en = 8'b0101_0101;
         default: byte_en = 8'b0000_0000;
         endcase
+        // illegal -> NOP: reserved PPP, or MUL/SQ with WW=11
+        if ((PPP > 3'b100) ||
+            ((WW_Rtype == WW_D) && (function_1hot[F_MULEU] || function_1hot[F_MULOU] ||
+                                    function_1hot[F_SQEU]  || function_1hot[F_SQOU])))
+            function_1hot = {FN_COUNT{1'b0}};
     end
 end
 endmodule
-`default_nettype none

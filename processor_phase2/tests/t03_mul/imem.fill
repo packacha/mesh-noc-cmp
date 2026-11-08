@@ -1,0 +1,121 @@
+80200080  //   0 (PC   0): vld r1, 128
+80400081  //   1 (PC   4): vld r2, 129
+80600082  //   2 (PC   8): vld r3, 130
+80800083  //   3 (PC  12): vld r4, 131
+80A00084  //   4 (PC  16): vld r5, 132
+80C00085  //   5 (PC  20): vld r6, 133
+80E00086  //   6 (PC  24): vld r7, 134
+81000087  //   7 (PC  28): vld r8, 135
+81200088  //   8 (PC  32): vld r9, 136
+F0000000  //   9 (PC  36): vnop
+F0000000  //  10 (PC  40): vnop
+F0000000  //  11 (PC  44): vnop
+A9410808  //  12 (PC  48): vmuleu.b r10, r1, r1
+A9610848  //  13 (PC  52): vmuleu.h r11, r1, r1
+A9810888  //  14 (PC  56): vmuleu.w r12, r1, r1
+85400000  //  15 (PC  60): vsd r10, 0
+A9A21808  //  16 (PC  64): vmuleu.b r13, r2, r3
+85600001  //  17 (PC  68): vsd r11, 1
+A9C21848  //  18 (PC  72): vmuleu.h r14, r2, r3
+85800002  //  19 (PC  76): vsd r12, 2
+A9E21888  //  20 (PC  80): vmuleu.w r15, r2, r3
+85A00003  //  21 (PC  84): vsd r13, 3
+AA041008  //  22 (PC  88): vmuleu.b r16, r4, r2
+85C00004  //  23 (PC  92): vsd r14, 4
+AA241048  //  24 (PC  96): vmuleu.h r17, r4, r2
+85E00005  //  25 (PC 100): vsd r15, 5
+AA441088  //  26 (PC 104): vmuleu.w r18, r4, r2
+86000006  //  27 (PC 108): vsd r16, 6
+AA653008  //  28 (PC 112): vmuleu.b r19, r5, r6
+86200007  //  29 (PC 116): vsd r17, 7
+AA853048  //  30 (PC 120): vmuleu.h r20, r5, r6
+86400008  //  31 (PC 124): vsd r18, 8
+AAA53088  //  32 (PC 128): vmuleu.w r21, r5, r6
+86600009  //  33 (PC 132): vsd r19, 9
+AAC74008  //  34 (PC 136): vmuleu.b r22, r7, r8
+8680000A  //  35 (PC 140): vsd r20, 10
+AAE74048  //  36 (PC 144): vmuleu.h r23, r7, r8
+86A0000B  //  37 (PC 148): vsd r21, 11
+AB074088  //  38 (PC 152): vmuleu.w r24, r7, r8
+86C0000C  //  39 (PC 156): vsd r22, 12
+AB293808  //  40 (PC 160): vmuleu.b r25, r9, r7
+86E0000D  //  41 (PC 164): vsd r23, 13
+AB493848  //  42 (PC 168): vmuleu.h r26, r9, r7
+8700000E  //  43 (PC 172): vsd r24, 14
+AB693888  //  44 (PC 176): vmuleu.w r27, r9, r7
+8720000F  //  45 (PC 180): vsd r25, 15
+AB830808  //  46 (PC 184): vmuleu.b r28, r3, r1
+87400010  //  47 (PC 188): vsd r26, 16
+ABA30848  //  48 (PC 192): vmuleu.h r29, r3, r1
+87600011  //  49 (PC 196): vsd r27, 17
+ABC30888  //  50 (PC 200): vmuleu.w r30, r3, r1
+87800012  //  51 (PC 204): vsd r28, 18
+ABE10809  //  52 (PC 208): vmulou.b r31, r1, r1
+87A00013  //  53 (PC 212): vsd r29, 19
+A9410849  //  54 (PC 216): vmulou.h r10, r1, r1
+87C00014  //  55 (PC 220): vsd r30, 20
+A9610889  //  56 (PC 224): vmulou.w r11, r1, r1
+87E00015  //  57 (PC 228): vsd r31, 21
+A9821809  //  58 (PC 232): vmulou.b r12, r2, r3
+85400016  //  59 (PC 236): vsd r10, 22
+A9A21849  //  60 (PC 240): vmulou.h r13, r2, r3
+85600017  //  61 (PC 244): vsd r11, 23
+A9C21889  //  62 (PC 248): vmulou.w r14, r2, r3
+85800018  //  63 (PC 252): vsd r12, 24
+A9E41009  //  64 (PC 256): vmulou.b r15, r4, r2
+85A00019  //  65 (PC 260): vsd r13, 25
+AA041049  //  66 (PC 264): vmulou.h r16, r4, r2
+85C0001A  //  67 (PC 268): vsd r14, 26
+AA241089  //  68 (PC 272): vmulou.w r17, r4, r2
+85E0001B  //  69 (PC 276): vsd r15, 27
+AA453009  //  70 (PC 280): vmulou.b r18, r5, r6
+8600001C  //  71 (PC 284): vsd r16, 28
+AA653049  //  72 (PC 288): vmulou.h r19, r5, r6
+8620001D  //  73 (PC 292): vsd r17, 29
+AA853089  //  74 (PC 296): vmulou.w r20, r5, r6
+8640001E  //  75 (PC 300): vsd r18, 30
+AAA74009  //  76 (PC 304): vmulou.b r21, r7, r8
+8660001F  //  77 (PC 308): vsd r19, 31
+AAC74049  //  78 (PC 312): vmulou.h r22, r7, r8
+86800020  //  79 (PC 316): vsd r20, 32
+AAE74089  //  80 (PC 320): vmulou.w r23, r7, r8
+86A00021  //  81 (PC 324): vsd r21, 33
+AB093809  //  82 (PC 328): vmulou.b r24, r9, r7
+86C00022  //  83 (PC 332): vsd r22, 34
+AB293849  //  84 (PC 336): vmulou.h r25, r9, r7
+86E00023  //  85 (PC 340): vsd r23, 35
+AB493889  //  86 (PC 344): vmulou.w r26, r9, r7
+87000024  //  87 (PC 348): vsd r24, 36
+AB630809  //  88 (PC 352): vmulou.b r27, r3, r1
+87200025  //  89 (PC 356): vsd r25, 37
+AB830849  //  90 (PC 360): vmulou.h r28, r3, r1
+87400026  //  91 (PC 364): vsd r26, 38
+ABA30889  //  92 (PC 368): vmulou.w r29, r3, r1
+87600027  //  93 (PC 372): vsd r27, 39
+ABC74108  //  94 (PC 376): vmuleu.ub r30, r7, r8
+87800028  //  95 (PC 380): vsd r28, 40
+ABE74248  //  96 (PC 384): vmuleu.dh r31, r7, r8
+87A00029  //  97 (PC 388): vsd r29, 41
+A9474388  //  98 (PC 392): vmuleu.ew r10, r7, r8
+87C0002A  //  99 (PC 396): vsd r30, 42
+A9674408  // 100 (PC 400): vmuleu.ob r11, r7, r8
+87E0002B  // 101 (PC 404): vsd r31, 43
+A98218C8  // 102 (PC 408): vmuleu.d r12, r2, r3  (illegal -> nop)    ; WW=11 -> nop
+8540002C  // 103 (PC 412): vsd r10, 44
+A9A74109  // 104 (PC 416): vmulou.ub r13, r7, r8
+8560002D  // 105 (PC 420): vsd r11, 45
+A9C74249  // 106 (PC 424): vmulou.dh r14, r7, r8
+8580002E  // 107 (PC 428): vsd r12, 46
+A9E74389  // 108 (PC 432): vmulou.ew r15, r7, r8
+85A0002F  // 109 (PC 436): vsd r13, 47
+AA074409  // 110 (PC 440): vmulou.ob r16, r7, r8
+85C00030  // 111 (PC 444): vsd r14, 48
+AA2218C9  // 112 (PC 448): vmulou.d r17, r2, r3  (illegal -> nop)    ; WW=11 -> nop
+85E00031  // 113 (PC 452): vsd r15, 49
+F0000000  // 114 (PC 456): vnop
+F0000000  // 115 (PC 460): vnop
+86000032  // 116 (PC 464): vsd r16, 50
+86200033  // 117 (PC 468): vsd r17, 51
+F0000000  // 118 (PC 472): vnop
+F0000000  // 119 (PC 476): vnop
+00000000  // 120 (PC 480): end

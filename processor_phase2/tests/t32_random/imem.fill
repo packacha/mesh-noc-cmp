@@ -1,0 +1,196 @@
+802000B5  //   0 (PC   0): vld r1, 181
+804000D7  //   1 (PC   4): vld r2, 215
+806000E1  //   2 (PC   8): vld r3, 225
+808000EF  //   3 (PC  12): vld r4, 239
+80A00082  //   4 (PC  16): vld r5, 130
+80C000F0  //   5 (PC  20): vld r6, 240
+80E00089  //   6 (PC  24): vld r7, 137
+810000AD  //   7 (PC  28): vld r8, 173
+812000E4  //   8 (PC  32): vld r9, 228
+81400085  //   9 (PC  36): vld r10, 133
+816000A4  //  10 (PC  40): vld r11, 164
+A8ED0090  //  11 (PC  44): vsqeu.w r7, r13
+A9804842  //  12 (PC  48): vor.h r12, r0, r9
+A885384B  //  13 (PC  52): vsrl.h r4, r5, r7
+A8054C90  //  14 (PC  56): vsqeu.ow r0, r5
+A86E444A  //  15 (PC  60): vsll.oh r3, r14, r8
+A8881189  //  16 (PC  64): vmulou.uw r4, r8, r2
+88E0004C  //  17 (PC  68): vbez r7, 76
+A9A9180C  //  18 (PC  72): vsra.b r13, r9, r3
+A8C52A06  //  19 (PC  76): vadd.db r6, r5, r5
+89E00064  //  20 (PC  80): vbez r15, 100
+A84F0851  //  21 (PC  84): vsqou.h r2, r15
+8560002C  //  22 (PC  88): vsd r11, 44
+F0000000  //  23 (PC  92): vnop
+8C600080  //  24 (PC  96): vbnez r3, 128
+A90D500A  //  25 (PC 100): vsll.b r8, r13, r10
+A8CA12CC  //  26 (PC 104): vsra.dd r6, r10, r2
+A84F6A01  //  27 (PC 108): vand.db r2, r15, r13
+8940009C  //  28 (PC 112): vbez r10, 156
+A8CB2108  //  29 (PC 116): vmuleu.ub r6, r11, r4
+A98B78CF  //  30 (PC 120): vmod.d r12, r11, r15
+A9A3134D  //  31 (PC 124): vrtth.eh r13, r3
+85400058  //  32 (PC 128): vsd r10, 88
+85000019  //  33 (PC 132): vsd r8, 25
+808000B7  //  34 (PC 136): vld r4, 183
+898000BC  //  35 (PC 140): vbez r12, 188
+A9244282  //  36 (PC 144): vor.dw r9, r4, r8
+A8CA484A  //  37 (PC 148): vsll.h r6, r10, r9
+A90A2A90  //  38 (PC 152): vsqeu.dw r8, r10
+8C0000CC  //  39 (PC 156): vbnez r0, 204
+A8C46008  //  40 (PC 160): vmuleu.b r6, r4, r12
+A8A81CCD  //  41 (PC 164): vrtth.od r5, r8
+A840044B  //  42 (PC 168): vsrl.oh r2, r0, r0
+A82D6808  //  43 (PC 172): vmuleu.b r1, r13, r13
+A8C96351  //  44 (PC 176): vsqou.eh r6, r9
+A9242148  //  45 (PC 180): vmuleu.uh r9, r4, r4
+A825008D  //  46 (PC 184): vrtth.w r1, r5
+A94E5002  //  47 (PC 188): vor.b r10, r14, r10
+84C0001A  //  48 (PC 192): vsd r6, 26
+8D4000CC  //  49 (PC 196): vbnez r10, 204
+A8403852  //  50 (PC 200): vsqrt.h r2, r0
+A94C10CE  //  51 (PC 204): vdiv.d r10, r12, r2
+85000047  //  52 (PC 208): vsd r8, 71
+814000C8  //  53 (PC 212): vld r10, 200
+A9287BC7  //  54 (PC 216): vsub.ed r9, r8, r15
+A927214C  //  55 (PC 220): vsra.uh r9, r7, r4
+A92139C7  //  56 (PC 224): vsub.ud r9, r1, r7
+A8A4604E  //  57 (PC 228): vdiv.h r5, r4, r12
+A8633850  //  58 (PC 232): vsqeu.h r3, r3
+A8E073CD  //  59 (PC 236): vrtth.ed r7, r0
+A90C21CD  //  60 (PC 240): vrtth.ud r8, r12
+A9403351  //  61 (PC 244): vsqou.eh r10, r0
+A8802B91  //  62 (PC 248): vsqou.ew r4, r0
+85A0001B  //  63 (PC 252): vsd r13, 27
+A8285051  //  64 (PC 256): vsqou.h r1, r8
+A8E94010  //  65 (PC 260): vsqeu.b r7, r9
+A90D7B48  //  66 (PC 264): vmuleu.eh r8, r13, r15
+A8E648CC  //  67 (PC 268): vsra.d r7, r6, r9
+A8863343  //  68 (PC 272): vxor.eh r4, r6, r6
+A8EA1942  //  69 (PC 276): vor.uh r7, r10, r3
+A94F700A  //  70 (PC 280): vsll.b r10, r15, r14
+A8C13948  //  71 (PC 284): vmuleu.uh r6, r1, r7
+A86E70C7  //  72 (PC 288): vsub.d r3, r14, r14
+85600024  //  73 (PC 292): vsd r11, 36
+85000031  //  74 (PC 296): vsd r8, 49
+A9434342  //  75 (PC 300): vor.eh r10, r3, r8
+A8ED14C7  //  76 (PC 304): vsub.od r7, r13, r2
+85A00032  //  77 (PC 308): vsd r13, 50
+1E9C72D9  //  78 (PC 312): illegal -> nop    ; illegal -> nop
+A808510A  //  79 (PC 316): vsll.ub r0, r8, r10
+A80A6CCC  //  80 (PC 320): vsra.od r0, r10, r13
+A9A6138B  //  81 (PC 324): vsrl.ew r13, r6, r2
+89200170  //  82 (PC 328): vbez r9, 368
+8580003F  //  83 (PC 332): vsd r12, 63
+A80A4989  //  84 (PC 336): vmulou.uw r0, r10, r9
+80C00027  //  85 (PC 340): vld r6, 39
+A802480A  //  86 (PC 344): vsll.b r0, r2, r9
+A9643B0C  //  87 (PC 348): vsra.eb r11, r4, r7
+89800168  //  88 (PC 352): vbez r12, 360
+84E00011  //  89 (PC 356): vsd r7, 17
+A901498F  //  90 (PC 360): vmod.uw r8, r1, r9
+8CA00180  //  91 (PC 364): vbnez r5, 384
+A9885A05  //  92 (PC 368): vmov.db r12, r8
+A869648F  //  93 (PC 372): vmod.ow r3, r9, r12
+A96440CE  //  94 (PC 376): vdiv.d r11, r4, r8
+F0000000  //  95 (PC 380): vnop
+F0000000  //  96 (PC 384): vnop
+A9462A05  //  97 (PC 388): vmov.db r10, r6
+A86C69CE  //  98 (PC 392): vdiv.ud r3, r12, r13
+A988014D  //  99 (PC 396): vrtth.uh r12, r8
+F0000000  // 100 (PC 400): vnop
+A949784F  // 101 (PC 404): vmod.h r10, r9, r15
+81C000FA  // 102 (PC 408): vld r14, 250    ; loop counter
+81E000FB  // 103 (PC 412): vld r15, 251
+A8AE3147  // 104 (PC 416): vsub.uh r5, r14, r6
+A8481B87  // 105 (PC 420): vsub.ew r2, r8, r3
+A90F440A  // 106 (PC 424): vsll.ob r8, r15, r8
+A8A31C41  // 107 (PC 428): vand.oh r5, r3, r3
+B2856147  // 108 (PC 432): illegal -> nop    ; illegal -> nop
+AB7A71C9  // 109 (PC 436): vmulou.ud r27, r26, r14  (illegal -> nop)    ; illegal -> nop
+A9CE78C7  // 110 (PC 440): vsub.d r14, r14, r15
+8DC001A0  // 111 (PC 444): vbnez r14, 416    ; loop
+886001CC  // 112 (PC 448): vbez r3, 460
+A8026C8E  // 113 (PC 452): vdiv.ow r0, r2, r13
+898001E4  // 114 (PC 456): vbez r12, 484
+F0000000  // 115 (PC 460): vnop
+A8E1310F  // 116 (PC 464): vmod.ub r7, r1, r6
+888001D8  // 117 (PC 468): vbez r4, 472
+8C6001E8  // 118 (PC 472): vbnez r3, 488
+85E00015  // 119 (PC 476): vsd r15, 21
+A98E7010  // 120 (PC 480): vsqeu.b r12, r14
+84E0003A  // 121 (PC 484): vsd r7, 58
+A84F4C04  // 122 (PC 488): vnot.ob r2, r15
+812000FC  // 123 (PC 492): vld r9, 252
+A8A753C3  // 124 (PC 496): vxor.ed r5, r7, r10
+88C00214  // 125 (PC 500): vbez r6, 532
+A86B5843  // 126 (PC 504): vxor.h r3, r11, r11
+A8A84C83  // 127 (PC 508): vxor.ow r5, r8, r9
+8C600208  // 128 (PC 512): vbnez r3, 520
+A8A13081  // 129 (PC 516): vand.w r5, r1, r6
+8D400218  // 130 (PC 520): vbnez r10, 536
+A84F7947  // 131 (PC 524): vsub.uh r2, r15, r15
+A90040C7  // 132 (PC 528): vsub.d r8, r0, r8
+A8E528C3  // 133 (PC 532): vxor.d r7, r5, r5
+88C00230  // 134 (PC 536): vbez r6, 560
+A9A019CB  // 135 (PC 540): vsrl.ud r13, r0, r3
+A8614884  // 136 (PC 544): vnot.w r3, r1
+A8470B90  // 137 (PC 548): vsqeu.ew r2, r7
+A823348E  // 138 (PC 552): vdiv.ow r1, r3, r6
+A98B6885  // 139 (PC 556): vmov.w r12, r11
+A9A23382  // 140 (PC 560): vor.ew r13, r2, r6
+88800258  // 141 (PC 564): vbez r4, 600
+80600071  // 142 (PC 568): vld r3, 113
+A804604C  // 143 (PC 572): vsra.h r0, r4, r12
+84000011  // 144 (PC 576): vsd r0, 17
+84200022  // 145 (PC 580): vsd r1, 34
+A84F6309  // 146 (PC 584): vmulou.eb r2, r15, r12
+816000CD  // 147 (PC 588): vld r11, 205
+A8C00303  // 148 (PC 592): vxor.eb r6, r0, r0
+A9044BCF  // 149 (PC 596): vmod.ed r8, r4, r9
+81800000  // 150 (PC 600): vld r12, 0
+A9806A07  // 151 (PC 604): vsub.db r12, r0, r13
+80C0009D  // 152 (PC 608): vld r6, 157
+A88A7904  // 153 (PC 612): vnot.ub r4, r10
+A9453088  // 154 (PC 616): vmuleu.w r10, r5, r6
+A9072851  // 155 (PC 620): vsqou.h r8, r7
+89800274  // 156 (PC 624): vbez r12, 628
+A8035A43  // 157 (PC 628): vxor.dh r0, r3, r11
+A8063006  // 158 (PC 632): vadd.b r0, r6, r6
+A9AC6087  // 159 (PC 636): vsub.w r13, r12, r12
+A80E2A45  // 160 (PC 640): vmov.dh r0, r14
+A94C290D  // 161 (PC 644): vrtth.ub r10, r12
+84200061  // 162 (PC 648): vsd r1, 97
+84400062  // 163 (PC 652): vsd r2, 98
+84600063  // 164 (PC 656): vsd r3, 99
+84800064  // 165 (PC 660): vsd r4, 100
+84A00065  // 166 (PC 664): vsd r5, 101
+84C00066  // 167 (PC 668): vsd r6, 102
+84E00067  // 168 (PC 672): vsd r7, 103
+85000068  // 169 (PC 676): vsd r8, 104
+85200069  // 170 (PC 680): vsd r9, 105
+8540006A  // 171 (PC 684): vsd r10, 106
+8560006B  // 172 (PC 688): vsd r11, 107
+8580006C  // 173 (PC 692): vsd r12, 108
+85A0006D  // 174 (PC 696): vsd r13, 109
+85C0006E  // 175 (PC 700): vsd r14, 110
+85E0006F  // 176 (PC 704): vsd r15, 111
+86000070  // 177 (PC 708): vsd r16, 112
+86200071  // 178 (PC 712): vsd r17, 113
+86400072  // 179 (PC 716): vsd r18, 114
+86600073  // 180 (PC 720): vsd r19, 115
+86800074  // 181 (PC 724): vsd r20, 116
+86A00075  // 182 (PC 728): vsd r21, 117
+86C00076  // 183 (PC 732): vsd r22, 118
+86E00077  // 184 (PC 736): vsd r23, 119
+87000078  // 185 (PC 740): vsd r24, 120
+87200079  // 186 (PC 744): vsd r25, 121
+8740007A  // 187 (PC 748): vsd r26, 122
+8760007B  // 188 (PC 752): vsd r27, 123
+8780007C  // 189 (PC 756): vsd r28, 124
+87A0007D  // 190 (PC 760): vsd r29, 125
+87C0007E  // 191 (PC 764): vsd r30, 126
+87E0007F  // 192 (PC 768): vsd r31, 127
+F0000000  // 193 (PC 772): vnop
+F0000000  // 194 (PC 776): vnop
+00000000  // 195 (PC 780): end

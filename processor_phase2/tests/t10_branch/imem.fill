@@ -1,0 +1,57 @@
+802000C9  //   0 (PC   0): vld r1, 201
+804000CA  //   1 (PC   4): vld r2, 202
+806000CC  //   2 (PC   8): vld r3, 204
+F0000000  //   3 (PC  12): vnop
+F0000000  //   4 (PC  16): vnop
+F0000000  //   5 (PC  20): vnop
+882000D4  //   6 (PC  24): vbez r1, 212    ; not taken (r1 != 0)
+84200000  //   7 (PC  28): vsd r1, 0    ; executes
+8C0000D4  //   8 (PC  32): vbnez r0, 212    ; r0 is zero: never taken
+84400001  //   9 (PC  36): vsd r2, 1    ; executes
+88000030  //  10 (PC  40): vbez r0, 48    ; r0 == 0: taken
+84600002  //  11 (PC  44): vsd r3, 2    ; FLUSHED: must not store
+8C200038  //  12 (PC  48): vbnez r1, 56    ; taken
+A88300C5  //  13 (PC  52): vmov.d r4, r3    ; FLUSHED: must not write r4
+84800003  //  14 (PC  56): vsd r4, 3    ; r4 still 0
+A8A108C7  //  15 (PC  60): vsub.d r5, r1, r1    ; r5 = 0
+88A00048  //  16 (PC  64): vbez r5, 72    ; distance 1: waits for r5
+84600004  //  17 (PC  68): vsd r3, 4    ; FLUSHED
+A8C108C6  //  18 (PC  72): vadd.d r6, r1, r1    ; r6 = 2
+F0000000  //  19 (PC  76): vnop
+8CC00058  //  20 (PC  80): vbnez r6, 88    ; distance 2
+84600005  //  21 (PC  84): vsd r3, 5    ; FLUSHED
+A8E108C7  //  22 (PC  88): vsub.d r7, r1, r1
+F0000000  //  23 (PC  92): vnop
+F0000000  //  24 (PC  96): vnop
+8CE000D4  //  25 (PC 100): vbnez r7, 212    ; distance 3, not taken
+84200006  //  26 (PC 104): vsd r1, 6    ; executes
+810000C8  //  27 (PC 108): vld r8, 200    ; r8 = 0
+89000078  //  28 (PC 112): vbez r8, 120    ; load-use, taken
+84600007  //  29 (PC 116): vsd r3, 7    ; FLUSHED
+812000CB  //  30 (PC 120): vld r9, 203
+F0000000  //  31 (PC 124): vnop
+892000D4  //  32 (PC 128): vbez r9, 212    ; load distance 2, not taken
+85200008  //  33 (PC 132): vsd r9, 8    ; executes
+814000C9  //  34 (PC 136): vld r10, 201    ; r10 = 1 (only byte 7 non-zero)
+A94319C3  //  35 (PC 140): vxor.ud r10, r3, r3    ; clears bytes 0-3 only; r10 stays 1
+894000D4  //  36 (PC 144): vbez r10, 212    ; merged value non-zero: not taken
+A9431CC3  //  37 (PC 148): vxor.od r10, r3, r3    ; clears odd bytes: r10 = 0
+894000A0  //  38 (PC 152): vbez r10, 160    ; merged value zero: taken
+84600009  //  39 (PC 156): vsd r3, 9    ; FLUSHED
+8540000A  //  40 (PC 160): vsd r10, 10
+882000D4  //  41 (PC 164): vbez r1, 212    ; not taken
+8C2000B0  //  42 (PC 168): vbnez r1, 176    ; taken, directly after another branch
+8460000B  //  43 (PC 172): vsd r3, 11    ; FLUSHED
+8C4000B8  //  44 (PC 176): vbnez r2, 184    ; branch target is a branch
+8460000C  //  45 (PC 180): vsd r3, 12    ; FLUSHED
+A96B58C3  //  46 (PC 184): vxor.d r11, r11, r11    ; r11 = 0 (sum)
+A96B10C6  //  47 (PC 188): vadd.d r11, r11, r2    ; sum += counter
+A84208C7  //  48 (PC 192): vsub.d r2, r2, r1    ; counter -= 1
+8C4000BC  //  49 (PC 196): vbnez r2, 188    ; loop 5 times, branch right after the update
+8560000D  //  50 (PC 200): vsd r11, 13    ; 5+4+3+2+1 = 15
+8440000E  //  51 (PC 204): vsd r2, 14
+880000D8  //  52 (PC 208): vbez r0, 216    ; skip the error block
+8460007F  //  53 (PC 212): vsd r3, 127    ; reached only on a wrong branch
+F0000000  //  54 (PC 216): vnop
+F0000000  //  55 (PC 220): vnop
+00000000  //  56 (PC 224): end
