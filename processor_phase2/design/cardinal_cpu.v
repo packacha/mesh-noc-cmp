@@ -29,15 +29,6 @@ module cardinal_cpu (
     output [0:63] d_out       // store data to the data memory
 );
 
-    // ---------------------------------------------------------------------
-    // TODO: your design. Remove these placeholder assignments when you
-    // drive the outputs from your pipeline.
-    // ---------------------------------------------------------------------
-    assign pc_out   = 32'd0;
-    assign addr_out = 32'd0;
-    assign memEn    = 1'b0;
-    assign memWrEn  = 1'b0;
-    assign d_out    = 64'd0;
 
     //note: define/assign wires in the section that they appear
 
@@ -45,15 +36,15 @@ module cardinal_cpu (
     // Reg File
     // =====================================================================
     wire rf_wrEn;
-    wire rf_wrAddr;
-    wire rf_wrData;
-    wire rf_wrByteEn;
-    wire rf_rdAddr0;
-    wire rf_rdData0;
-    wire rf_rdAddr1;
-    wire rf_rdData1;
+    wire [0:4] rf_wrAddr;
+    wire [0:63] rf_wrData;
+    wire [0:7] rf_wrByteEn;
+    wire [0:4] rf_rdAddr0;
+    wire [0:63] rf_rdData0;
+    wire [0:4] rf_rdAddr1;
+    wire [0:63] rf_rdData1;
 
-    register_file reg(
+    register_file rf(
         .clk(clk),
         .reset(reset),
         .wrEn(rf_wrEn),
@@ -71,6 +62,9 @@ module cardinal_cpu (
     // IF stage
     // =====================================================================
     wire IF_hold;
+    wire branch_detect;
+    wire [0:31] branch_target_pc;
+
 
     IF_stage IF(
         .clk(clk),
@@ -107,6 +101,7 @@ module cardinal_cpu (
     wire [0:4] ID_rD;
     wire ID_regwr_en;
     wire [0:1] ID_WW_Rtype;
+    wire [0:7] ID_byte_en;
     wire [0:15] ID_immediate_address;
     wire          ID_is_load;
     wire          ID_is_store;
@@ -123,12 +118,39 @@ module cardinal_cpu (
         .rd_rf_port1(rf_rdAddr1),
         .regwr_en(ID_regwr_en),
         .WW_Rtype(ID_WW_Rtype),
+        .byte_en(ID_byte_en),
         .immediate_address(ID_immediate_address),
         .is_load(ID_is_load),
         .is_store(ID_is_store),
         .wb_sel(ID_wb_sel),
         .is_bez(ID_is_bez),
-        .is_bnez(ID_is_bnez),
+        .is_bnez(ID_is_bnez)
+        );
+
+    // =====================================================================
+    // ID forwarding (WB -> ID)
+    // =====================================================================
+    wire [0:63] rf_port0_data;
+    wire [0:63] rf_port1_data;
+
+    forward_unit ID_fwd_port0(
+        .rd_addr(rf_rdAddr0),
+        .rd_data(rf_rdData0),
+        .wb_wrEn(rf_wrEn),
+        .wb_rD(rf_wrAddr),
+        .wb_byte_en(rf_wrByteEn),
+        .wb_data(rf_wrData),
+        .fwd_data(rf_port0_data)
+        );
+
+    forward_unit ID_fwd_port1(
+        .rd_addr(rf_rdAddr1),
+        .rd_data(rf_rdData1),
+        .wb_wrEn(rf_wrEn),
+        .wb_rD(rf_wrAddr),
+        .wb_byte_en(rf_wrByteEn),
+        .wb_data(rf_wrData),
+        .fwd_data(rf_port1_data)
         );
 
     // =====================================================================
@@ -145,6 +167,7 @@ module cardinal_cpu (
     wire [0:63] idexmem_port1_data;
     wire idexmem_regwr_en;
     wire [0:1] idexmem_WW_Rtype;
+    wire [0:7] idexmem_byte_en;
     wire [0:15] idexmem_immediate_address;
     wire idexmem_is_load;
     wire idexmem_is_store;
@@ -164,6 +187,7 @@ module cardinal_cpu (
         .rf_port1_data(rf_port1_data),
         .regwr_en(ID_regwr_en),
         .WW_Rtype(ID_WW_Rtype),
+        .byte_en(ID_byte_en),
         .immediate_address(ID_immediate_address),
         .is_load(ID_is_load),
         .is_store(ID_is_store),
@@ -178,6 +202,7 @@ module cardinal_cpu (
         .EX_rf_port1_data(idexmem_port1_data),
         .EX_regwr_en(idexmem_regwr_en),
         .EX_WW_Rtype(idexmem_WW_Rtype),
+        .EX_byte_en(idexmem_byte_en),
         .EX_immediate_address(idexmem_immediate_address),
         .EX_is_load(idexmem_is_load),
         .EX_is_store(idexmem_is_store),
@@ -185,31 +210,112 @@ module cardinal_cpu (
         );
 
     // =====================================================================
+    // Hazard unit (branch resolve + branch stall)
+    // =====================================================================
+    wire ID_stall;
+
+    hazard_unit hazard(
+        .is_bez(ID_is_bez),
+        .is_bnez(ID_is_bnez),
+        .ID_rD(ID_rD),
+        .rD_data(rf_port1_data),          // forwarded
+        .immediate_address(ID_immediate_address),
+
+        .EX_regwr_en(idexmem_regwr_en),
+        .EX_rD(idexmem_rD),
+
+        .stall(ID_stall),
+        .branch_detect(branch_detect),
+        .branch_target_pc(branch_target_pc),
+
+        .IF_hold(IF_hold),
+        .ifid_hold(ifid_hold),
+        .ifid_flush(ifid_flush),
+        .idexmem_hold(idexmem_hold),
+        .idexmem_flush(idexmem_flush)
+        );
+
+
+    // =====================================================================
     // EX-MEM stage
     // =====================================================================
-    EX_MEM_stage EX_MEM(
+    wire [0:63] EX_alu_result;
+    wire        EX_stall;
 
+    EX_MEM_stage EX_MEM(
+        .function_1hot(idexmem_function_1hot),
+        .WW_Rtype(idexmem_WW_Rtype),
+        .port0_address(idexmem_port0_address),
+        .port1_address(idexmem_port1_address),
+        .port0_data(idexmem_port0_data),
+        .port1_data(idexmem_port1_data),
+        .immediate_address(idexmem_immediate_address),
+        .is_load(idexmem_is_load),
+        .is_store(idexmem_is_store),
+
+        .wb_wrEn(rf_wrEn),
+        .wb_rD(rf_wrAddr),
+        .wb_byte_en(rf_wrByteEn),
+        .wb_data(rf_wrData),
+
+        .alu_result(EX_alu_result),
+        .EX_stall(EX_stall),
+
+        .addr_out(addr_out),
+        .memEn(memEn),
+        .memWrEn(memWrEn),
+        .d_out(d_out)
     );
 
     // =====================================================================
     // EX-MEM/WB register
     // =====================================================================
+    wire        exmemwb_flush = EX_stall;   // bubble into WB while EX is stalled
+    wire        exmemwb_hold  = 1'b0;       // WB never stalls
+    wire        exmemwb_regwr_en;
+    wire [0:4]  exmemwb_rD;
+    wire [0:7]  exmemwb_byte_en;
+    wire        exmemwb_wb_sel;
+    wire [0:63] exmemwb_alu_result;
+
+
     exmem_wb_reg exmem_wb(
         .clk(clk),
         .reset(reset),
-        .flush(),
-        .hold(),
+        .flush(exmemwb_flush),
+        .hold(exmemwb_hold),
+        .regwr_en(idexmem_regwr_en),
+        .rD(idexmem_rD),
+        .byte_en(idexmem_byte_en),
+        .wb_sel(idexmem_wb_sel),
+        .alu_result(EX_alu_result),
+
+        .WB_regwr_en(exmemwb_regwr_en),
+        .WB_rD(exmemwb_rD),
+        .WB_byte_en(exmemwb_byte_en),
+        .WB_wb_sel(exmemwb_wb_sel),
+        .WB_alu_result(exmemwb_alu_result)
     );
 
     // =====================================================================
     // WB stage
     // =====================================================================
     WB_stage WB(
-        .clk(clk),
-        .reset(reset),
+        .WB_regwr_en(exmemwb_regwr_en),
+        .WB_rD(exmemwb_rD),
+        .WB_byte_en(exmemwb_byte_en),
+        .WB_wb_sel(exmemwb_wb_sel),
+        .WB_alu_result(exmemwb_alu_result),
+        .d_in(d_in),
+
+        .rf_wrEn(rf_wrEn),
+        .rf_wrAddr(rf_wrAddr),
+        .rf_wrData(rf_wrData),
+        .rf_wrByteEn(rf_wrByteEn)
     );
     
     
     
 
 endmodule
+`default_nettype none

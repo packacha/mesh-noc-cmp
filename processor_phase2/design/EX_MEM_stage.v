@@ -4,30 +4,60 @@
 module EX_MEM_stage(
     input [0:17]    function_1hot,
     input [0:1]     WW_Rtype,
+    input  [0:4]   port0_address,
+    input  [0:4]   port1_address,
     input [0:63]    port0_data,     // rA
     input [0:63]    port1_data,     // rB for Rtype, rD for store
     input [0:15]    immediate_address,
     input           is_load,
     input           is_store,
 
+    input          wb_wrEn,
+    input  [0:4]   wb_rD,
+    input  [0:7]   wb_byte_en,
+    input  [0:63]  wb_data,
+
     output reg [0:63]   alu_result,
+    output         EX_stall,
 
     // data memory (sampled at the edge that ends this stage)
+    output [0:31]   addr_out,
     output          memEn,
     output          memWrEn,
-    output [0:31]   addr_out,
     output [0:63]   d_out
     );
 `include "cpu_defs.vh"
 
-wire [0:63] a = port0_data;
-wire [0:63] b = port1_data;
+wire [0:63] a;
+wire [0:63] b;
+
+assign EX_stall = 1'b0;
+
+forward_unit fwd_port0(
+    .rd_addr(port0_address),
+    .rd_data(port0_data),
+    .wb_wrEn(wb_wrEn),
+    .wb_rD(wb_rD),
+    .wb_byte_en(wb_byte_en),
+    .wb_data(wb_data),
+    .fwd_data(a)
+    );
+
+forward_unit fwd_port1(
+    .rd_addr(port1_address),
+    .rd_data(port1_data),
+    .wb_wrEn(wb_wrEn),
+    .wb_rD(wb_rD),
+    .wb_byte_en(wb_byte_en),
+    .wb_data(wb_data),
+    .fwd_data(b)
+    );
 
 // ---------------- memory ----------------
 assign memEn    = is_load | is_store;
 assign memWrEn  = is_store;
 assign addr_out = {16'd0, immediate_address};
-assign d_out    = port1_data;
+assign d_out    = b;
 
 // separate loop var per always block (no shared integer -> no latch)
 integer i_add, i_mul, i_sh, i_rot;
@@ -218,3 +248,4 @@ always @(*) begin
 end
 
 endmodule
+`default_nettype none

@@ -11,6 +11,7 @@ module ID_stage(
     output [0:4]    rd_rf_port1,
     output          regwr_en,
     output [0:1]    WW_Rtype,
+    output reg [0:7]    byte_en,
     
     //Mtype instruction partitioning
     output [0:15]   immediate_address,
@@ -21,7 +22,6 @@ module ID_stage(
     output          is_bnez
 );
 `include "cpu_defs.vh"
-
 //NOTE: BEZ and BNEZ are considered Mtype here because of format of instruction, not actual function
 
 wire [0:5] top6 = inst[0:5];
@@ -29,7 +29,7 @@ assign rD = inst[6:10];
 wire [0:4] rB = inst[16:20];
 
 assign rd_rf_port0 = inst[11:15];
-assign address_Mtype = inst[16:31];
+assign immediate_address = inst[16:31];
 
 assign NOOP = (top6 == OP_VNOP);
 wire Rtype = (top6 == OP_RTYPE);
@@ -42,9 +42,12 @@ assign is_store = (top6 == OP_VSD);
 assign is_bez = (top6 == OP_VBEZ);
 assign is_bnez = (top6 == OP_VBNEZ);
 
+wire [0:2] PPP = inst[21:23];
+
 wire [0:5] Function_Rtype = inst[26:31];
 always @(*) begin
     function_1hot = {FN_COUNT{1'b0}};
+    byte_en = 8'h00;
     if (Rtype) begin
         case (Function_Rtype)
             FN_VAND:    function_1hot[F_AND] = 1'b1;
@@ -67,6 +70,15 @@ always @(*) begin
             FN_VSQRT:   function_1hot[F_SQRT] = 1'b1;
             default:    function_1hot = {FN_COUNT{1'b0}};
         endcase
+        case (PPP)
+        3'b000:  byte_en = 8'b1111_1111;
+        3'b001:  byte_en = 8'b1111_0000;
+        3'b010:  byte_en = 8'b0000_1111;
+        3'b011:  byte_en = 8'b1010_1010;
+        3'b100:  byte_en = 8'b0101_0101;
+        default: byte_en = 8'b0000_0000;
+        endcase
     end
 end
 endmodule
+`default_nettype none

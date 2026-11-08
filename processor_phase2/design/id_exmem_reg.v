@@ -12,6 +12,7 @@ module id_exmem_reg(
     input [0:63]    rf_port1_data,
     input          regwr_en,
     input [0:1]    WW_Rtype,
+    input [0:7]    byte_en,
     input [0:15]   immediate_address,
     input          is_load,
     input          is_store,
@@ -26,6 +27,7 @@ module id_exmem_reg(
     output reg [0:63]   EX_rf_port1_data,
     output reg          EX_regwr_en,
     output reg [0:1]    EX_WW_Rtype,
+    output reg [0:7]    EX_byte_en,
     output reg [0:15]   EX_immediate_address,
     output reg      EX_is_load,
     output reg      EX_is_store,
@@ -33,7 +35,7 @@ module id_exmem_reg(
 
     );
 
-    wire clear = reset | (flush & !hold);
+wire clear = reset | (flush & !hold);
 
 always @(posedge clk) begin
     if(clear) begin
@@ -46,6 +48,7 @@ always @(posedge clk) begin
         EX_rf_port1_data <= 64'd0;
         EX_regwr_en <= 1'b0;
         EX_WW_Rtype <= 2'd0;
+        EX_byte_en <= 8'd0;
         EX_immediate_address <= 16'd0;
         EX_is_load  <= 1'b0;
         EX_is_store <= 1'b0;
@@ -60,6 +63,7 @@ always @(posedge clk) begin
         EX_rf_port1_data <= rf_port1_data;
         EX_regwr_en <= regwr_en;
         EX_WW_Rtype <= WW_Rtype;
+        EX_byte_en <= byte_en;
         EX_immediate_address <= immediate_address;
         EX_is_load  <= is_load;
         EX_is_store <= is_store;
@@ -67,3 +71,4 @@ always @(posedge clk) begin
     end
 end
 endmodule
+`default_nettype none

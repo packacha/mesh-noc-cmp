@@ -33,7 +33,7 @@ reg [0:63] data [0:31];
 
 
 assign rdData0 = (rdAddr0 == 5'd0) ? 64'd0 : data[rdAddr0];
-assign rdData1 = (rdAddr0 == 5'd0) ? 64'd0 : data[rdAddr1];
+assign rdData1 = (rdAddr1 == 5'd0) ? 64'd0 : data[rdAddr1];
 integer i;
 always @(posedge clk) begin
     if (reset) begin
