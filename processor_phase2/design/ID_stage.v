@@ -1,3 +1,7 @@
+// ID stage decoder (combinational)
+// fields (big endian): op [0:5], rD [6:10], rA [11:15], rB [16:20],
+// PPP [21:23], WW [24:25], func [26:31], imm [16:31] for ld/st/branch
+// regfile read + branch decision are done in cardinal_cpu / hazard_unit
 module ID_stage(
     input [0:31]    inst,
 
@@ -28,12 +32,15 @@ wire [0:5] top6 = inst[0:5];
 assign rD = inst[6:10];
 wire [0:4] rB = inst[16:20];
 
+// port0 = rA, port1 = rB for R-type, rD for store / branch
+// (store data and branch compare value both come from port1)
 assign rd_rf_port0 = inst[11:15];
 assign immediate_address = inst[16:31];
 
 assign NOOP = (top6 == OP_VNOP);
 wire Rtype = (top6 == OP_RTYPE);
 assign rd_rf_port1 = Rtype ? rB : rD;
+// write rD only for a legal R-type (one-hot not 0) or a load
 assign WW_Rtype = inst[24:25];
 assign regwr_en = (Rtype & |function_1hot) | is_load;
 assign is_load = (top6 == OP_VLD);
@@ -44,6 +51,9 @@ assign is_bnez = (top6 == OP_VBNEZ);
 
 wire [0:2] PPP = inst[21:23];
 
+// func -> one-hot for EX, PPP -> byte write enables (byte 0 = MSB)
+// undefined func gives one-hot 0 -> acts like nop
+// (load byte_en is not used, WB_stage forces FF for loads)
 wire [0:5] Function_Rtype = inst[26:31];
 always @(*) begin
     function_1hot = {FN_COUNT{1'b0}};

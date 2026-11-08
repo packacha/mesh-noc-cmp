@@ -31,10 +31,12 @@ module register_file (
 
 reg [0:63] data [0:31];
 
-
+// async read, r0 always reads 0
+// (WB->ID forwarding is done outside in forward_unit, not here)
 assign rdData0 = (rdAddr0 == 5'd0) ? 64'd0 : data[rdAddr0];
 assign rdData1 = (rdAddr1 == 5'd0) ? 64'd0 : data[rdAddr1];
 integer i;
+// sync write, only bytes with wrByteEn = 1 are written (PPP), r0 never written
 always @(posedge clk) begin
     if (reset) begin
         for (i = 0; i < 32; i = i + 1)

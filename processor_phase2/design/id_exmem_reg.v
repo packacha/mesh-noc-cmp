@@ -1,7 +1,10 @@
+// ID/EX-MEM pipeline reg
+// carries decoded control + operand data (already WB->ID forwarded) to EX
+// port addresses also go along, EX uses them for WB->EX forwarding
 module id_exmem_reg(
     input          clk,
     input          reset,
-    input          flush,
+    input          flush,      // branch stall -> put a bubble (all 0 = nop) into EX
     input          hold,
     input          NOOP,
     input [0:17]   function_1hot,
@@ -12,8 +15,8 @@ module id_exmem_reg(
     input [0:63]    rf_port1_data,
     input          regwr_en,
     input [0:1]    WW_Rtype,
-    input [0:7]    byte_en,
-    input [0:15]   immediate_address,
+    input [0:7]    byte_en,     // PPP byte write enables
+    input [0:15]   immediate_address,   // mem address for ld/st
     input          is_load,
     input          is_store,
     input          wb_sel,
@@ -37,6 +40,7 @@ module id_exmem_reg(
 
 wire clear = reset | (flush & !hold);
 
+// clear -> everything 0, regwr_en/is_load/is_store = 0 so it does nothing
 always @(posedge clk) begin
     if(clear) begin
         EX_NOOP <= 1'b0;

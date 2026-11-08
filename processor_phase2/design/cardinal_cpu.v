@@ -31,6 +31,12 @@ module cardinal_cpu (
 
 
     //note: define/assign wires in the section that they appear
+    //
+    // pipeline: IF -> if_id_reg -> ID (+regfile, fwd) -> id_exmem_reg
+    //           -> EX_MEM (alu/sfu + dmem, fwd) -> exmem_wb_reg -> WB
+    // forwarding is only from WB (to ID and to EX), per byte.
+    // only stall: branch in ID needs rD that EX is still computing (1 cycle).
+    // taken branch flushes the instr in IF (no delay slot).
 
     // =====================================================================
     // Reg File
