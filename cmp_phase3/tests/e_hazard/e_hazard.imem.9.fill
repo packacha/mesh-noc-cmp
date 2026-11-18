@@ -1,0 +1,101 @@
+802000C8  //   0 (PC   0): vld r1, 200
+804000C9  //   1 (PC   4): vld r2, 201    ; load-use below
+A8611006  //   2 (PC   8): vadd.b r3, r1, r2    ; RAW distance 2 (r1) and 1 (r2, load data)
+A8831846  //   3 (PC  12): vadd.h r4, r3, r3    ; both operands from the previous result
+A8A418C3  //   4 (PC  16): vxor.d r5, r4, r3    ; rA distance 1, rB distance 2
+A8C52087  //   5 (PC  20): vsub.w r6, r5, r4    ; rA dist 1, rB dist 2
+A8E330C2  //   6 (PC  24): vor.d r7, r3, r6    ; rA dist 4, rB dist 1
+84E00000  //   7 (PC  28): vsd r7, 0    ; store data forwarded (distance 1)
+84C00001  //   8 (PC  32): vsd r6, 1    ; distance 3
+84A00002  //   9 (PC  36): vsd r5, 2
+84800003  //  10 (PC  40): vsd r4, 3
+84600004  //  11 (PC  44): vsd r3, 4
+810000CA  //  12 (PC  48): vld r8, 202
+85000005  //  13 (PC  52): vsd r8, 5    ; load -> store, distance 1
+812000CB  //  14 (PC  56): vld r9, 203
+F0000000  //  15 (PC  60): vnop
+85200006  //  16 (PC  64): vsd r9, 6    ; load -> store, distance 2
+814000CD  //  17 (PC  68): vld r10, 205
+A961508E  //  18 (PC  72): vdiv.w r11, r1, r10    ; load-use into the divider
+A98B504F  //  19 (PC  76): vmod.h r12, r11, r10    ; divider result used at once
+A9AC0012  //  20 (PC  80): vsqrt.b r13, r12
+A9CD5808  //  21 (PC  84): vmuleu.b r14, r13, r11
+85C00007  //  22 (PC  88): vsd r14, 7
+85A00008  //  23 (PC  92): vsd r13, 8
+85800009  //  24 (PC  96): vsd r12, 9
+8560000A  //  25 (PC 100): vsd r11, 10
+A9E108C6  //  26 (PC 104): vadd.d r15, r1, r1
+A9E110C7  //  27 (PC 108): vsub.d r15, r1, r2
+AA0F00C5  //  28 (PC 112): vmov.d r16, r15    ; reads the second write
+8600000B  //  29 (PC 116): vsd r16, 11
+A9E108C6  //  30 (PC 120): vadd.d r15, r1, r1
+A9E110C7  //  31 (PC 124): vsub.d r15, r1, r2
+F0000000  //  32 (PC 128): vnop
+AA0F00C5  //  33 (PC 132): vmov.d r16, r15    ; WAW, distance 2 / 3
+8600000C  //  34 (PC 136): vsd r16, 12
+822000C8  //  35 (PC 140): vld r17, 200
+AA2201C4  //  36 (PC 144): vnot.ud r17, r2    ; r17 bytes 0-3 (distance 1 after load)
+AA5100C5  //  37 (PC 148): vmov.d r18, r17    ; merged value, distance 1
+8640000D  //  38 (PC 152): vsd r18, 13
+826000C8  //  39 (PC 156): vld r19, 200
+AA6203C4  //  40 (PC 160): vnot.ed r19, r2    ; r19 even bytes
+AA631AC3  //  41 (PC 164): vxor.dd r19, r3, r3    ; r19 lower 32 bits := 0
+AA621406  //  42 (PC 168): vadd.ob r19, r2, r2    ; r19 odd bytes
+AA9300C5  //  43 (PC 172): vmov.d r20, r19    ; merge of three partial writes + load
+8680000E  //  44 (PC 176): vsd r20, 14
+8660000F  //  45 (PC 180): vsd r19, 15    ; store of a partially written register
+82A000C9  //  46 (PC 184): vld r21, 201
+AAA104C4  //  47 (PC 188): vnot.od r21, r1
+AAA402C5  //  48 (PC 192): vmov.dd r21, r4
+86A00010  //  49 (PC 196): vsd r21, 16    ; store data merged from WB and EX
+AAA203C4  //  50 (PC 200): vnot.ed r21, r2
+AB610806  //  51 (PC 204): vadd.b r27, r1, r1
+86A00011  //  52 (PC 208): vsd r21, 17    ; partial write -> store, distance 2
+AAC100C5  //  53 (PC 212): vmov.d r22, r1
+AAC201C5  //  54 (PC 216): vmov.ud r22, r2
+AAC303C5  //  55 (PC 220): vmov.ed r22, r3
+AAF6B006  //  56 (PC 224): vadd.b r23, r22, r22    ; r22: full write d3, upper d2, even d1
+86E00012  //  57 (PC 228): vsd r23, 18
+A80100C4  //  58 (PC 232): vnot.d r0, r1    ; write r0: ignored
+AB0000C5  //  59 (PC 236): vmov.d r24, r0    ; must read 0
+800000C8  //  60 (PC 240): vld r0, 200    ; load r0: ignored
+AB2010C2  //  61 (PC 244): vor.d r25, r0, r2    ; must read r2
+87000013  //  62 (PC 248): vsd r24, 19
+87200014  //  63 (PC 252): vsd r25, 20
+84000015  //  64 (PC 256): vsd r0, 21    ; stores 0
+834000C8  //  65 (PC 260): vld r26, 200
+AB5A0806  //  66 (PC 264): vadd.b r26, r26, r1
+87400016  //  67 (PC 268): vsd r26, 22
+AB5A084A  //  68 (PC 272): vsll.h r26, r26, r1
+87400017  //  69 (PC 276): vsd r26, 23
+AB5A088B  //  70 (PC 280): vsrl.w r26, r26, r1
+87400018  //  71 (PC 284): vsd r26, 24
+AB5A080C  //  72 (PC 288): vsra.b r26, r26, r1
+87400019  //  73 (PC 292): vsd r26, 25
+AB5A084D  //  74 (PC 296): vrtth.h r26, r26
+8740001A  //  75 (PC 300): vsd r26, 26
+AB5A0809  //  76 (PC 304): vmulou.b r26, r26, r1
+8740001B  //  77 (PC 308): vsd r26, 27
+AB5A0850  //  78 (PC 312): vsqeu.h r26, r26
+8740001C  //  79 (PC 316): vsd r26, 28
+AB5A08C7  //  80 (PC 320): vsub.d r26, r26, r1
+8740001D  //  81 (PC 324): vsd r26, 29
+AB5A080E  //  82 (PC 328): vdiv.b r26, r26, r1
+8740001E  //  83 (PC 332): vsd r26, 30
+AB5A084F  //  84 (PC 336): vmod.h r26, r26, r1
+8740001F  //  85 (PC 340): vsd r26, 31
+AB5A0892  //  86 (PC 344): vsqrt.w r26, r26
+87400020  //  87 (PC 348): vsd r26, 32
+AB5A08C3  //  88 (PC 352): vxor.d r26, r26, r1
+87400021  //  89 (PC 356): vsd r26, 33
+AB5A08C1  //  90 (PC 360): vand.d r26, r26, r1
+87400022  //  91 (PC 364): vsd r26, 34
+AB5A08C2  //  92 (PC 368): vor.d r26, r26, r1
+87400023  //  93 (PC 372): vsd r26, 35
+AB5A08C5  //  94 (PC 376): vmov.d r26, r26
+87400024  //  95 (PC 380): vsd r26, 36
+AB5A0888  //  96 (PC 384): vmuleu.w r26, r26, r1
+87400025  //  97 (PC 388): vsd r26, 37
+F0000000  //  98 (PC 392): vnop
+F0000000  //  99 (PC 396): vnop
+00000000  // 100 (PC 400): end
