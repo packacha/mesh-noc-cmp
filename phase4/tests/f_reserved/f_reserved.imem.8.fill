@@ -1,0 +1,27 @@
+81400000  //   0 (PC   0): vld r10, 0    ; packet with reserved bits and random fields
+8020C003  //   1 (PC   4): vld r1, 49155    ; output status
+8C200004  //   2 (PC   8): vbnez r1, 4    ; wait while the output buffer is full
+8540C002  //   3 (PC  12): vsd r10, 49154    ; send
+8040C001  //   4 (PC  16): vld r2, 49153    ; input status
+88400010  //   5 (PC  20): vbez r2, 16    ; wait for a packet
+8160C000  //   6 (PC  24): vld r11, 49152    ; read packet (empties the input buffer)
+85600020  //   7 (PC  28): vsd r11, 32    ; store received packet
+81400001  //   8 (PC  32): vld r10, 1    ; packet with reserved bits and random fields
+8020C003  //   9 (PC  36): vld r1, 49155    ; output status
+8C200024  //  10 (PC  40): vbnez r1, 36    ; wait while the output buffer is full
+8540C002  //  11 (PC  44): vsd r10, 49154    ; send
+8040C001  //  12 (PC  48): vld r2, 49153    ; input status
+88400030  //  13 (PC  52): vbez r2, 48    ; wait for a packet
+8160C000  //  14 (PC  56): vld r11, 49152    ; read packet (empties the input buffer)
+85600021  //  15 (PC  60): vsd r11, 33    ; store received packet
+81400002  //  16 (PC  64): vld r10, 2    ; packet with reserved bits and random fields
+8020C003  //  17 (PC  68): vld r1, 49155    ; output status
+8C200044  //  18 (PC  72): vbnez r1, 68    ; wait while the output buffer is full
+8540C002  //  19 (PC  76): vsd r10, 49154    ; send
+8040C001  //  20 (PC  80): vld r2, 49153    ; input status
+88400050  //  21 (PC  84): vbez r2, 80    ; wait for a packet
+8160C000  //  22 (PC  88): vld r11, 49152    ; read packet (empties the input buffer)
+85600022  //  23 (PC  92): vsd r11, 34    ; store received packet
+F0000000  //  24 (PC  96): vnop
+F0000000  //  25 (PC 100): vnop
+00000000  //  26 (PC 104): end

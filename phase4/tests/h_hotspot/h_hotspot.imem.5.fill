@@ -1,0 +1,155 @@
+80600000  //   0 (PC   0): vld r3, 0    ; r3 = delay
+80800001  //   1 (PC   4): vld r4, 1    ; r4 = 1
+A8A300C5  //   2 (PC   8): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  //   3 (PC  12): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA0000C  //   4 (PC  16): vbnez r5, 12    ; busy wait
+8040C001  //   5 (PC  20): vld r2, 49153    ; input status
+88400014  //   6 (PC  24): vbez r2, 20    ; wait for a packet
+8160C000  //   7 (PC  28): vld r11, 49152    ; read packet (empties the input buffer)
+85600020  //   8 (PC  32): vsd r11, 32    ; store packet
+8040C001  //   9 (PC  36): vld r2, 49153    ; input status
+88400024  //  10 (PC  40): vbez r2, 36    ; wait for a packet
+8160C000  //  11 (PC  44): vld r11, 49152    ; read packet (empties the input buffer)
+85600021  //  12 (PC  48): vsd r11, 33    ; store packet
+8040C001  //  13 (PC  52): vld r2, 49153    ; input status
+88400034  //  14 (PC  56): vbez r2, 52    ; wait for a packet
+8160C000  //  15 (PC  60): vld r11, 49152    ; read packet (empties the input buffer)
+85600022  //  16 (PC  64): vsd r11, 34    ; store packet
+A8A300C5  //  17 (PC  68): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  //  18 (PC  72): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA00048  //  19 (PC  76): vbnez r5, 72    ; busy wait
+8040C001  //  20 (PC  80): vld r2, 49153    ; input status
+88400050  //  21 (PC  84): vbez r2, 80    ; wait for a packet
+8160C000  //  22 (PC  88): vld r11, 49152    ; read packet (empties the input buffer)
+85600023  //  23 (PC  92): vsd r11, 35    ; store packet
+8040C001  //  24 (PC  96): vld r2, 49153    ; input status
+88400060  //  25 (PC 100): vbez r2, 96    ; wait for a packet
+8160C000  //  26 (PC 104): vld r11, 49152    ; read packet (empties the input buffer)
+85600024  //  27 (PC 108): vsd r11, 36    ; store packet
+8040C001  //  28 (PC 112): vld r2, 49153    ; input status
+88400070  //  29 (PC 116): vbez r2, 112    ; wait for a packet
+8160C000  //  30 (PC 120): vld r11, 49152    ; read packet (empties the input buffer)
+85600025  //  31 (PC 124): vsd r11, 37    ; store packet
+A8A300C5  //  32 (PC 128): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  //  33 (PC 132): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA00084  //  34 (PC 136): vbnez r5, 132    ; busy wait
+8040C001  //  35 (PC 140): vld r2, 49153    ; input status
+8840008C  //  36 (PC 144): vbez r2, 140    ; wait for a packet
+8160C000  //  37 (PC 148): vld r11, 49152    ; read packet (empties the input buffer)
+85600026  //  38 (PC 152): vsd r11, 38    ; store packet
+8040C001  //  39 (PC 156): vld r2, 49153    ; input status
+8840009C  //  40 (PC 160): vbez r2, 156    ; wait for a packet
+8160C000  //  41 (PC 164): vld r11, 49152    ; read packet (empties the input buffer)
+85600027  //  42 (PC 168): vsd r11, 39    ; store packet
+8040C001  //  43 (PC 172): vld r2, 49153    ; input status
+884000AC  //  44 (PC 176): vbez r2, 172    ; wait for a packet
+8160C000  //  45 (PC 180): vld r11, 49152    ; read packet (empties the input buffer)
+85600028  //  46 (PC 184): vsd r11, 40    ; store packet
+A8A300C5  //  47 (PC 188): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  //  48 (PC 192): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA000C0  //  49 (PC 196): vbnez r5, 192    ; busy wait
+8040C001  //  50 (PC 200): vld r2, 49153    ; input status
+884000C8  //  51 (PC 204): vbez r2, 200    ; wait for a packet
+8160C000  //  52 (PC 208): vld r11, 49152    ; read packet (empties the input buffer)
+85600029  //  53 (PC 212): vsd r11, 41    ; store packet
+8040C001  //  54 (PC 216): vld r2, 49153    ; input status
+884000D8  //  55 (PC 220): vbez r2, 216    ; wait for a packet
+8160C000  //  56 (PC 224): vld r11, 49152    ; read packet (empties the input buffer)
+8560002A  //  57 (PC 228): vsd r11, 42    ; store packet
+8040C001  //  58 (PC 232): vld r2, 49153    ; input status
+884000E8  //  59 (PC 236): vbez r2, 232    ; wait for a packet
+8160C000  //  60 (PC 240): vld r11, 49152    ; read packet (empties the input buffer)
+8560002B  //  61 (PC 244): vsd r11, 43    ; store packet
+A8A300C5  //  62 (PC 248): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  //  63 (PC 252): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA000FC  //  64 (PC 256): vbnez r5, 252    ; busy wait
+8040C001  //  65 (PC 260): vld r2, 49153    ; input status
+88400104  //  66 (PC 264): vbez r2, 260    ; wait for a packet
+8160C000  //  67 (PC 268): vld r11, 49152    ; read packet (empties the input buffer)
+8560002C  //  68 (PC 272): vsd r11, 44    ; store packet
+8040C001  //  69 (PC 276): vld r2, 49153    ; input status
+88400114  //  70 (PC 280): vbez r2, 276    ; wait for a packet
+8160C000  //  71 (PC 284): vld r11, 49152    ; read packet (empties the input buffer)
+8560002D  //  72 (PC 288): vsd r11, 45    ; store packet
+8040C001  //  73 (PC 292): vld r2, 49153    ; input status
+88400124  //  74 (PC 296): vbez r2, 292    ; wait for a packet
+8160C000  //  75 (PC 300): vld r11, 49152    ; read packet (empties the input buffer)
+8560002E  //  76 (PC 304): vsd r11, 46    ; store packet
+A8A300C5  //  77 (PC 308): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  //  78 (PC 312): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA00138  //  79 (PC 316): vbnez r5, 312    ; busy wait
+8040C001  //  80 (PC 320): vld r2, 49153    ; input status
+88400140  //  81 (PC 324): vbez r2, 320    ; wait for a packet
+8160C000  //  82 (PC 328): vld r11, 49152    ; read packet (empties the input buffer)
+8560002F  //  83 (PC 332): vsd r11, 47    ; store packet
+8040C001  //  84 (PC 336): vld r2, 49153    ; input status
+88400150  //  85 (PC 340): vbez r2, 336    ; wait for a packet
+8160C000  //  86 (PC 344): vld r11, 49152    ; read packet (empties the input buffer)
+85600030  //  87 (PC 348): vsd r11, 48    ; store packet
+8040C001  //  88 (PC 352): vld r2, 49153    ; input status
+88400160  //  89 (PC 356): vbez r2, 352    ; wait for a packet
+8160C000  //  90 (PC 360): vld r11, 49152    ; read packet (empties the input buffer)
+85600031  //  91 (PC 364): vsd r11, 49    ; store packet
+A8A300C5  //  92 (PC 368): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  //  93 (PC 372): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA00174  //  94 (PC 376): vbnez r5, 372    ; busy wait
+8040C001  //  95 (PC 380): vld r2, 49153    ; input status
+8840017C  //  96 (PC 384): vbez r2, 380    ; wait for a packet
+8160C000  //  97 (PC 388): vld r11, 49152    ; read packet (empties the input buffer)
+85600032  //  98 (PC 392): vsd r11, 50    ; store packet
+8040C001  //  99 (PC 396): vld r2, 49153    ; input status
+8840018C  // 100 (PC 400): vbez r2, 396    ; wait for a packet
+8160C000  // 101 (PC 404): vld r11, 49152    ; read packet (empties the input buffer)
+85600033  // 102 (PC 408): vsd r11, 51    ; store packet
+8040C001  // 103 (PC 412): vld r2, 49153    ; input status
+8840019C  // 104 (PC 416): vbez r2, 412    ; wait for a packet
+8160C000  // 105 (PC 420): vld r11, 49152    ; read packet (empties the input buffer)
+85600034  // 106 (PC 424): vsd r11, 52    ; store packet
+A8A300C5  // 107 (PC 428): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  // 108 (PC 432): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA001B0  // 109 (PC 436): vbnez r5, 432    ; busy wait
+8040C001  // 110 (PC 440): vld r2, 49153    ; input status
+884001B8  // 111 (PC 444): vbez r2, 440    ; wait for a packet
+8160C000  // 112 (PC 448): vld r11, 49152    ; read packet (empties the input buffer)
+85600035  // 113 (PC 452): vsd r11, 53    ; store packet
+8040C001  // 114 (PC 456): vld r2, 49153    ; input status
+884001C8  // 115 (PC 460): vbez r2, 456    ; wait for a packet
+8160C000  // 116 (PC 464): vld r11, 49152    ; read packet (empties the input buffer)
+85600036  // 117 (PC 468): vsd r11, 54    ; store packet
+8040C001  // 118 (PC 472): vld r2, 49153    ; input status
+884001D8  // 119 (PC 476): vbez r2, 472    ; wait for a packet
+8160C000  // 120 (PC 480): vld r11, 49152    ; read packet (empties the input buffer)
+85600037  // 121 (PC 484): vsd r11, 55    ; store packet
+A8A300C5  // 122 (PC 488): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  // 123 (PC 492): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA001EC  // 124 (PC 496): vbnez r5, 492    ; busy wait
+8040C001  // 125 (PC 500): vld r2, 49153    ; input status
+884001F4  // 126 (PC 504): vbez r2, 500    ; wait for a packet
+8160C000  // 127 (PC 508): vld r11, 49152    ; read packet (empties the input buffer)
+85600038  // 128 (PC 512): vsd r11, 56    ; store packet
+8040C001  // 129 (PC 516): vld r2, 49153    ; input status
+88400204  // 130 (PC 520): vbez r2, 516    ; wait for a packet
+8160C000  // 131 (PC 524): vld r11, 49152    ; read packet (empties the input buffer)
+85600039  // 132 (PC 528): vsd r11, 57    ; store packet
+8040C001  // 133 (PC 532): vld r2, 49153    ; input status
+88400214  // 134 (PC 536): vbez r2, 532    ; wait for a packet
+8160C000  // 135 (PC 540): vld r11, 49152    ; read packet (empties the input buffer)
+8560003A  // 136 (PC 544): vsd r11, 58    ; store packet
+A8A300C5  // 137 (PC 548): vmov.d r5, r3    ; r5 = delay count
+A8A520C7  // 138 (PC 552): vsub.d r5, r5, r4    ; r5 = r5 - 1
+8CA00228  // 139 (PC 556): vbnez r5, 552    ; busy wait
+8040C001  // 140 (PC 560): vld r2, 49153    ; input status
+88400230  // 141 (PC 564): vbez r2, 560    ; wait for a packet
+8160C000  // 142 (PC 568): vld r11, 49152    ; read packet (empties the input buffer)
+8560003B  // 143 (PC 572): vsd r11, 59    ; store packet
+8040C001  // 144 (PC 576): vld r2, 49153    ; input status
+88400240  // 145 (PC 580): vbez r2, 576    ; wait for a packet
+8160C000  // 146 (PC 584): vld r11, 49152    ; read packet (empties the input buffer)
+8560003C  // 147 (PC 588): vsd r11, 60    ; store packet
+8040C001  // 148 (PC 592): vld r2, 49153    ; input status
+88400250  // 149 (PC 596): vbez r2, 592    ; wait for a packet
+8160C000  // 150 (PC 600): vld r11, 49152    ; read packet (empties the input buffer)
+8560003D  // 151 (PC 604): vsd r11, 61    ; store packet
+F0000000  // 152 (PC 608): vnop
+F0000000  // 153 (PC 612): vnop
+00000000  // 154 (PC 616): end

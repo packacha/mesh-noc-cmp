@@ -1,0 +1,43 @@
+81400000  //   0 (PC   0): vld r10, 0    ; packet 0
+8020C003  //   1 (PC   4): vld r1, 49155    ; output status
+8C200004  //   2 (PC   8): vbnez r1, 4    ; wait while the output buffer is full
+8540C002  //   3 (PC  12): vsd r10, 49154    ; send
+81400001  //   4 (PC  16): vld r10, 1    ; packet 1
+8020C003  //   5 (PC  20): vld r1, 49155    ; output status
+8C200014  //   6 (PC  24): vbnez r1, 20    ; wait while the output buffer is full
+8540C002  //   7 (PC  28): vsd r10, 49154    ; send
+81400002  //   8 (PC  32): vld r10, 2    ; packet 2
+8020C003  //   9 (PC  36): vld r1, 49155    ; output status
+8C200024  //  10 (PC  40): vbnez r1, 36    ; wait while the output buffer is full
+8540C002  //  11 (PC  44): vsd r10, 49154    ; send
+81400003  //  12 (PC  48): vld r10, 3    ; packet 3
+8020C003  //  13 (PC  52): vld r1, 49155    ; output status
+8C200034  //  14 (PC  56): vbnez r1, 52    ; wait while the output buffer is full
+8540C002  //  15 (PC  60): vsd r10, 49154    ; send
+81400004  //  16 (PC  64): vld r10, 4    ; packet 4
+8020C003  //  17 (PC  68): vld r1, 49155    ; output status
+8C200044  //  18 (PC  72): vbnez r1, 68    ; wait while the output buffer is full
+8540C002  //  19 (PC  76): vsd r10, 49154    ; send
+81400005  //  20 (PC  80): vld r10, 5    ; packet 5
+8020C003  //  21 (PC  84): vld r1, 49155    ; output status
+8C200054  //  22 (PC  88): vbnez r1, 84    ; wait while the output buffer is full
+8540C002  //  23 (PC  92): vsd r10, 49154    ; send
+81400006  //  24 (PC  96): vld r10, 6    ; packet 6
+8020C003  //  25 (PC 100): vld r1, 49155    ; output status
+8C200064  //  26 (PC 104): vbnez r1, 100    ; wait while the output buffer is full
+8540C002  //  27 (PC 108): vsd r10, 49154    ; send
+81400007  //  28 (PC 112): vld r10, 7    ; packet 7
+8020C003  //  29 (PC 116): vld r1, 49155    ; output status
+8C200074  //  30 (PC 120): vbnez r1, 116    ; wait while the output buffer is full
+8540C002  //  31 (PC 124): vsd r10, 49154    ; send
+81400008  //  32 (PC 128): vld r10, 8    ; packet 8
+8020C003  //  33 (PC 132): vld r1, 49155    ; output status
+8C200084  //  34 (PC 136): vbnez r1, 132    ; wait while the output buffer is full
+8540C002  //  35 (PC 140): vsd r10, 49154    ; send
+81400009  //  36 (PC 144): vld r10, 9    ; packet 9
+8020C003  //  37 (PC 148): vld r1, 49155    ; output status
+8C200094  //  38 (PC 152): vbnez r1, 148    ; wait while the output buffer is full
+8540C002  //  39 (PC 156): vsd r10, 49154    ; send
+F0000000  //  40 (PC 160): vnop
+F0000000  //  41 (PC 164): vnop
+00000000  //  42 (PC 168): end

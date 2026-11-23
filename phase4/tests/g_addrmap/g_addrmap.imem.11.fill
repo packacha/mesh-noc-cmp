@@ -1,0 +1,33 @@
+8060C001  //   0 (PC   0): vld r3, 49153    ; input status right after reset
+84600028  //   1 (PC   4): vsd r3, 40    ; MEM[40] = 0
+8080C003  //   2 (PC   8): vld r4, 49155    ; output status right after reset
+84800029  //   3 (PC  12): vsd r4, 41    ; MEM[41] = 0
+81200009  //   4 (PC  16): vld r9, 9    ; r9 = all ones
+8520C000  //   5 (PC  20): vsd r9, 49152    ; store to input buffer (read only): ignored
+8520C001  //   6 (PC  24): vsd r9, 49153    ; store to input status (read only): ignored
+8520C003  //   7 (PC  28): vsd r9, 49155    ; store to output status (read only): ignored
+8080C7F3  //   8 (PC  32): vld r4, 51187    ; alias 0xC7F3 (bits 16:17 = 11) = output status
+8480402F  //   9 (PC  36): vsd r4, 16431    ; bits 16:17 = 01 -> data memory MEM[0x2F = 47]
+80A08001  //  10 (PC  40): vld r5, 32769    ; bits 16:17 = 10 -> data memory MEM[1]
+84A0002A  //  11 (PC  44): vsd r5, 42    ; MEM[42] = MEM[1]
+80C00000  //  12 (PC  48): vld r6, 0    ; r6 = MEM[0]
+84C04010  //  13 (PC  52): vsd r6, 16400    ; bits 16:17 = 01 -> MEM[16] = MEM[0]
+81400008  //  14 (PC  56): vld r10, 8    ; packet
+8020FFF3  //  15 (PC  60): vld r1, 65523    ; output status
+8C20003C  //  16 (PC  64): vbnez r1, 60    ; wait while the output buffer is full
+8540FFF2  //  17 (PC  68): vsd r10, 65522    ; send
+8040C0F1  //  18 (PC  72): vld r2, 49393    ; alias 0xC0F1 = input status
+88400048  //  19 (PC  76): vbez r2, 72    ; wait for the packet
+8520C000  //  20 (PC  80): vsd r9, 49152    ; store to the FULL input buffer (read only): ignored
+80E0C001  //  21 (PC  84): vld r7, 49153    ; input status: must still be 1
+84E00030  //  22 (PC  88): vsd r7, 48    ; MEM[48] = 1
+8160FF00  //  23 (PC  92): vld r11, 65280    ; alias 0xFF00 = input buffer, read the packet
+8560002C  //  24 (PC  96): vsd r11, 44    ; MEM[44] = received packet
+80E0C001  //  25 (PC 100): vld r7, 49153    ; input status after the read
+84E0002D  //  26 (PC 104): vsd r7, 45    ; MEM[45] = 0
+8100C003  //  27 (PC 108): vld r8, 49155    ; wait until the packet left
+8D00006C  //  28 (PC 112): vbnez r8, 108
+8500002E  //  29 (PC 116): vsd r8, 46    ; MEM[46] = 0
+F0000000  //  30 (PC 120): vnop
+F0000000  //  31 (PC 124): vnop
+00000000  //  32 (PC 128): end
