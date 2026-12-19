@@ -1,8 +1,13 @@
 # 16-Node Mesh NoC Chip Multiprocessor
 4×4 mesh network-on-chip with XY routing connecting 16 pipelined CPU nodes, in Verilog.
 *USC EE577B, Fall 2026 · 2-person team*
+Parker Chang and Daichi Zhang
 
-![Block diagram](docs/block_diagram.png)
+
+![Top NoC Block diagram](noc_top_level.png)
+![CPU Block diagram](noc_cpu.png)
+![Router Block diagram](noc_router.png)
+
 
 ## Results
 | Metric | Value |
@@ -13,7 +18,7 @@
 
 ## My contribution
 - Designed X, Y, Z modules (`rtl/router.v`, ...)
-- Partner: [Name] — handled ...
+- Partner: [Daichi Zhang] — handled ...
 
 ## Architecture
 2–4 short paragraphs: router pipeline, flow control, CPU node pipeline, hazard handling.
