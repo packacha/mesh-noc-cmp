@@ -82,10 +82,6 @@ Location mattered by at most 6 cycles (~3%). How fast the receiver read packets 
 - **Wire-load models in synthesis**, so timing targets match what place-and-route can actually reach.
 
 ## My contribution
-- Designed X, Y, Z modules (`rtl/router.v`, ...)
-- Partner: [Daichi Zhang] — handled ...
-
-## My contribution
 
 <!-- TODO: fill in exactly what you built. Example structure: -->
 - **Parker Chang:** [e.g. NIC, processor pipeline, hazard/forwarding logic]
