@@ -83,7 +83,7 @@ Location mattered by at most 6 cycles (~3%). How fast the receiver read packets 
 
 ## My contribution
 
-<!-- TODO: fill in exactly what you built. Example structure: -->
+
 - **Parker Chang:** [e.g. NIC, processor pipeline, hazard/forwarding logic]
 - **Daichi Zhang:** [e.g. Routing logic, branch-target-fetch change]
 
