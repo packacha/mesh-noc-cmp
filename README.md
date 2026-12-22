@@ -84,8 +84,9 @@ Location mattered by at most 6 cycles (~3%). How fast the receiver read packets 
 ## My contribution
 
 
-- **Parker Chang:** [e.g. NIC, processor pipeline, hazard/forwarding logic]
-- **Daichi Zhang:** [e.g. Routing logic, branch-target-fetch change]
+- **Parker Chang:**  NIC, processor pipeline, hazard/forwarding logic
+- **Daichi Zhang:**  Routing logic, branch-target-fetch change, full CMP integration
+- **Shared:** testbench and test programs. syntehsis/STA/LEC/P&R scripts
 
 ## Repository layout
 
